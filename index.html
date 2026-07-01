@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#060e1d">
+<title>🚢 Crucero Mediterráneo · Julio 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060e1d;--bg2:#0c1a30;--bg3:#0f2040;
+  --card:rgba(255,255,255,.06);--card-b:rgba(255,255,255,.1);
+  --blue:#00c2ff;--blue2:#0084ad;
+  --gold:#f0a500;--gold2:rgba(240,165,0,.15);
+  --green:#22c55e;--green2:rgba(34,197,94,.12);
+  --red:#ef4444;--red2:rgba(239,68,68,.12);
+  --amber:#f59e0b;--amber2:rgba(245,158,11,.12);
+  --t1:#f0f6ff;--t2:#8db0cd;--t3:#3d6080;
+  --pre:#f0a500;--ship:#00c2ff;--post:#22c55e;
+  --r:14px;--r-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.5}
+
+/* LOADING */
+#ld{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .6s}
+#ld.out{opacity:0;pointer-events:none}
+.ld-ship{font-size:3.5rem;animation:rock 2s ease-in-out infinite alternate}
+@keyframes rock{from{transform:rotate(-8deg) translateX(-10px)}to{transform:rotate(8deg) translateX(10px)}}
+.ld-txt{margin-top:.75rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.15em;color:var(--blue);font-weight:600}
+.ld-bar{width:160px;height:2px;background:var(--card-b);border-radius:2px;margin-top:.75rem;overflow:hidden}
+.ld-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));animation:fill 1.4s ease-in-out infinite}
+@keyframes fill{0%{width:0}100%{width:100%}}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(6,14,29,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--card-b)}
+.nav-hd{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;font-size:.78rem;color:var(--t2)}
+.nav-hd strong{color:var(--t1);font-size:.85rem}
+.pills{display:flex;overflow-x:auto;gap:.4rem;padding:.4rem 1rem .65rem;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex-shrink:0;padding:.3rem .75rem;border-radius:20px;border:1px solid var(--card-b);background:transparent;color:var(--t3);font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;font-family:inherit}
+.pill:hover{border-color:var(--t2);color:var(--t2)}
+.pill.pre{--pc:var(--pre)}.pill.ship{--pc:var(--ship)}.pill.post{--pc:var(--post)}
+.pill.open{border-color:var(--pc);color:var(--pc)}
+.pill.open.cur{background:var(--pc);color:#000;border-color:var(--pc)}
+.pill.locked{opacity:.3}
+
+/* DAY SECTION */
+.day{min-height:100vh;border-bottom:1px solid rgba(255,255,255,.04);scroll-margin-top:90px}
+
+/* HERO */
+.hero{position:relative;height:52vw;max-height:360px;min-height:200px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(6,14,29,.05) 0%,rgba(6,14,29,.92) 100%)}
+.hero-c{position:absolute;bottom:0;left:0;right:0;padding:1.1rem 1rem;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .65rem;border-radius:12px;font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.4rem}
+.hero-badge.pre{background:rgba(240,165,0,.18);color:var(--gold);border:1px solid rgba(240,165,0,.35)}
+.hero-badge.ship{background:rgba(0,194,255,.15);color:var(--blue);border:1px solid rgba(0,194,255,.3)}
+.hero-badge.post{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.hero-dn{font-size:.72rem;color:var(--t2);margin-bottom:.2rem}
+.hero-title{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:700;line-height:1.2;margin-bottom:.2rem}
+.hero-sub{font-size:.8rem;color:var(--t2)}
+
+/* WEATHER */
+.wx{background:var(--bg2);padding:.65rem 1rem;display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;border-bottom:1px solid var(--card-b);min-height:48px}
+.wx-main{display:flex;align-items:center;gap:.45rem;font-weight:700;font-size:.95rem}
+.wx-main .ic{font-size:1.3rem}
+.wx-detail{font-size:.75rem;color:var(--t2)}
+.wx-load{font-size:.75rem;color:var(--t3);font-style:italic}
+
+/* BODY */
+.dbody{padding:0 1rem 3rem}
+
+/* PORT BAR */
+.port-bar{display:flex;gap:.4rem;overflow-x:auto;padding:.9rem 0;scrollbar-width:none}
+.port-bar::-webkit-scrollbar{display:none}
+.pc{flex-shrink:0;padding:.4rem .75rem;background:var(--card);border:1px solid var(--card-b);border-radius:var(--r-sm);font-size:.7rem;color:var(--t2);white-space:nowrap}
+.pc strong{display:block;color:var(--t1);font-size:.78rem;margin-bottom:.1rem}
+.pc.red{border-color:rgba(239,68,68,.3);background:var(--red2)}
+.pc.red strong{color:var(--red)}
+
+/* SECTION TITLE */
+.sec{font-family:'Playfair Display',serif;font-size:1rem;color:var(--t1);margin:1.4rem 0 .65rem;display:flex;align-items:center;gap:.5rem}
+.sec::after{content:'';flex:1;height:1px;background:var(--card-b)}
+
+/* TIMELINE */
+.tl{display:flex;flex-direction:column;gap:0}
+.ti{display:flex;gap:.65rem;padding:.55rem 0;border-bottom:1px solid rgba(255,255,255,.04);align-items:flex-start}
+.ti:last-child{border-bottom:none}
+.ti.hl{background:linear-gradient(90deg,rgba(240,165,0,.07),transparent);border-left:2px solid var(--gold);padding-left:.6rem;border-radius:0 var(--r-sm) var(--r-sm) 0;border-bottom:none;margin:.2rem 0}
+.ti-time{min-width:52px;text-align:right;font-size:.67rem;font-weight:700;color:var(--blue);padding-top:.15rem;line-height:1.3;flex-shrink:0}
+.ti-icon{font-size:.95rem;padding-top:.05rem;flex-shrink:0;min-width:22px;text-align:center}
+.ti-body{}
+.ti-title{font-weight:600;font-size:.85rem;margin-bottom:.15rem;color:var(--t1)}
+.ti-desc{font-size:.76rem;color:var(--t2);line-height:1.5}
+.tag{display:inline-block;padding:.1rem .5rem;border-radius:8px;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:.3rem;margin-right:.25rem}
+.tag.ok{background:var(--green2);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.tag.res{background:rgba(0,194,255,.12);color:var(--blue);border:1px solid rgba(0,194,255,.25)}
+.tag.opt{background:var(--card);color:var(--t2);border:1px solid var(--card-b)}
+.tag.imp{background:var(--red2);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+
+/* INFO CARDS */
+.icard{background:var(--card);border:1px solid var(--card-b);border-radius:var(--r);padding:.9rem;margin-bottom:.65rem}
+.icard-title{font-weight:700;font-size:.85rem;color:var(--blue);margin-bottom:.6rem}
+.irow{display:flex;gap:.5rem;padding:.35rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.76rem}
+.irow:last-child{border-bottom:none}
+.ilabel{color:var(--t2);min-width:105px;flex-shrink:0}
+.ival{color:var(--t1);font-weight:500}
+
+/* CABIN TABLE */
+.cabin-table{width:100%;border-collapse:collapse;font-size:.79rem}
+.cabin-table td{padding:.45rem .6rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.cabin-table td:first-child{color:var(--t2)}
+.cabin-table td:last-child{color:var(--blue);font-weight:700;text-align:right;font-size:.9rem}
+.cabin-table tr:last-child td{border-bottom:none}
+
+/* RESTAURANTS */
+.rg{display:flex;flex-direction:column;gap:.55rem}
+.rc{background:var(--card);border:1px solid var(--card-b);border-radius:var(--r-sm);padding:.8rem}
+.rc-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.25rem}
+.rc-name{font-weight:700;font-size:.84rem;flex:1}
+.rc-rating{font-size:.7rem;color:var(--gold);font-weight:600;white-space:nowrap;margin-left:.5rem}
+.rc-meta{font-size:.72rem;color:var(--green);margin-bottom:.2rem}
+.rc-desc{font-size:.73rem;color:var(--t2);line-height:1.4}
+
+/* TIPS */
+.tips{display:flex;flex-direction:column;gap:.45rem}
+.tip{display:flex;gap:.55rem;align-items:flex-start;padding:.65rem;border-radius:var(--r-sm);font-size:.77rem;line-height:1.5}
+.tip.info{background:rgba(0,194,255,.08);border:1px solid rgba(0,194,255,.2)}
+.tip.warn{background:var(--amber2);border:1px solid rgba(245,158,11,.25)}
+.tip.danger{background:var(--red2);border:1px solid rgba(239,68,68,.25)}
+.tip.ok{background:var(--green2);border:1px solid rgba(34,197,94,.25)}
+.tip-ic{font-size:.95rem;flex-shrink:0;padding-top:.05rem}
+.tip-t{color:var(--t1)}
+
+/* CURIOSITY */
+.curio{background:linear-gradient(135deg,rgba(240,165,0,.08),rgba(0,194,255,.06));border:1px solid rgba(240,165,0,.22);border-radius:var(--r);padding:.9rem;margin-top:1.2rem}
+.curio-label{font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--gold);font-weight:700;margin-bottom:.4rem}
+.curio-t{font-size:.8rem;color:var(--t2);line-height:1.65}
+
+/* PLANS COMPARISON */
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.5rem 0}
+.plan-card{background:var(--card);border:1px solid var(--card-b);border-radius:var(--r-sm);padding:.7rem}
+.plan-card.rec{border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.05)}
+.plan-label{font-size:.62rem;text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin-bottom:.3rem}
+.plan-card.rec .plan-label{color:var(--green)}
+.plan-card:not(.rec) .plan-label{color:var(--t3)}
+.plan-title{font-weight:600;font-size:.78rem;margin-bottom:.4rem}
+.plan-item{font-size:.7rem;color:var(--t2);margin-bottom:.2rem;line-height:1.4}
+
+/* LOCKED */
+.locked-wrap{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem}
+.locked-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(12px) brightness(.2)}
+.locked-c{position:relative;z-index:1;max-width:300px}
+.locked-icon{font-size:2.8rem;margin-bottom:.8rem;opacity:.8}
+.locked-dn{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:.35rem}
+.locked-title{font-family:'Playfair Display',serif;font-size:1.7rem;margin-bottom:.5rem}
+.locked-msg{font-size:.85rem;color:var(--t2);line-height:1.6}
+.locked-chip{margin-top:1.2rem;display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .9rem;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);font-size:.75rem;color:var(--t2)}
+
+/* ADMIN BTN */
+.admin-fab{position:fixed;bottom:1.25rem;right:1.25rem;z-index:500;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-size:1rem;cursor:pointer;color:white;transition:all .2s;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(12px)}
+.admin-fab:hover{background:rgba(255,255,255,.15);transform:scale(1.1)}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:var(--bg3);border:1px solid var(--card-b);border-radius:20px 20px 0 0;padding:1.4rem;width:100%;max-width:480px;max-height:88vh;overflow-y:auto}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.15rem;text-align:center;margin-bottom:1.1rem}
+.modal-input{width:100%;padding:.7rem 1rem;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--card-b);color:white;font-size:1rem;outline:none;text-align:center;letter-spacing:3px;font-weight:700;margin-bottom:.6rem;font-family:inherit}
+.modal-input:focus{border-color:var(--blue)}
+.modal-btn{width:100%;padding:.7rem;border-radius:10px;background:var(--blue);border:none;color:#000;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;margin-bottom:.65rem;font-family:inherit}
+.modal-btn:hover{background:#00aade}
+.modal-btn.sec{background:rgba(255,255,255,.08);color:var(--t2)}
+.modal-err{font-size:.78rem;color:var(--red);text-align:center;margin-bottom:.5rem;display:none}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:.55rem .7rem;background:var(--card);border-radius:var(--r-sm);margin-bottom:.4rem}
+.tog-label{font-size:.8rem}
+.tog-num{color:var(--blue);font-weight:700}
+.tog-sw{position:relative;width:42px;height:22px;flex-shrink:0}
+.tog-sw input{opacity:0;width:0;height:0}
+.tog-sl{position:absolute;cursor:pointer;inset:0;background:rgba(255,255,255,.12);border-radius:22px;transition:.3s}
+.tog-sl:before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;left:3px;top:3px;background:white;transition:.3s}
+input:checked+.tog-sl{background:var(--green)}
+input:checked+.tog-sl:before{transform:translateX(20px)}
+
+@media(max-width:380px){.hero-title{font-size:1.25rem}.hero{max-height:260px}}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--card-b);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div id="ld">
+  <div class="ld-ship">⛵</div>
+  <div class="ld-txt">Preparando el viaje...</div>
+  <div class="ld-bar"><div class="ld-fill"></div></div>
+</div>
+
+<nav class="nav">
+  <div class="nav-hd">
+    <span>🚢</span>
+    <span><strong>Crucero Mediterráneo</strong> · Julio 2026 · 7 personas</span>
+  </div>
+  <div class="pills" id="pills"></div>
+</nav>
+
+<main id="main"></main>
+<button class="admin-fab" id="aBtn" title="Admin">🔐</button>
+
+<div class="overlay" id="aModal">
+  <div class="modal">
+    <div class="modal-title">🔐 Panel del Organizador</div>
+    <div id="aLogin">
+      <input type="password" class="modal-input" id="aPass" placeholder="Contraseña" maxlength="20">
+      <div class="modal-err" id="aErr">Contraseña incorrecta</div>
+      <button class="modal-btn" onclick="checkPass()">Entrar</button>
+    </div>
+    <div id="aPanel" style="display:none">
+      <div style="font-size:.78rem;color:var(--t2);text-align:center;margin-bottom:.85rem">Activa los días disponibles para el grupo</div>
+      <div id="aTogs"></div>
+      <button class="modal-btn sec" onclick="closeAdmin()" style="margin-top:.75rem">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const PWD = 'BADAJOZ';
+
+// ─────────────────────────────────────────────────
+// DAYS DATA
+// ─────────────────────────────────────────────────
+const DAYS = [
+{
+  n:1, date:'2026-07-01', phase:'pre',
+  dn:'Miércoles, 1 de Julio',
+  title:'Badajoz → Sevilla → Bolonia',
+  sub:'¡El viaje empieza! 🎉',
+  emoji:'🚗✈️',
+  img:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:37.39,lng:-5.98,city:'Sevilla'},
+  unlock:true,
+  tl:[
+    {t:'17:30',i:'🚗',title:'Salida desde Badajoz',desc:'Coche 1: Ángel, Raúl, Inés'},
+    {t:'18:15',i:'📍',title:'Parada en Lobón',desc:'Recoger a Lupe y Fefi'},
+    {t:'19:15',i:'🤝',title:'Encuentro La Ponderosa · Monesterio',desc:'Llega Coche 2: Francis y Eva (desde Villafranca de los Barros)'},
+    {t:'19:30',i:'🚗',title:'Salida conjunta hacia Sevilla',desc:'Ambos coches juntos. ~45 minutos.',hl:true},
+    {t:'20:15',i:'🅿️',title:'Parking Vuela · Sevilla',desc:'Ctra N-339 km 1. Dejar los coches.',tag:'ok'},
+    {t:'20:20',i:'🚐',title:'Minibús gratuito al aeropuerto',desc:'2 minutos. Capacidad 8 personas.',tag:'ok'},
+    {t:'22:05',i:'✈️',title:'Vuelo Ryanair FR4349',desc:'Sevilla SVQ → Bolonia BLQ',tag:'ok',hl:true},
+    {t:'00:40',i:'🛬',title:'Aterrizaje en Bolonia',desc:'Recogida de maletas. Ya es día 2.'},
+    {t:'~01:00',i:'🚐',title:'Transfer privado al apartamento',desc:'Aeropuerto → Via Cartoleria 17 (~20 min)',tag:'ok'},
+    {t:'~01:30',i:'🏠',title:'Llegada al apartamento',desc:'Mansarda Teatro Duse Centro · Via Cartoleria 17, 40124 Bolonia',tag:'ok',hl:true}
+  ],
+  cards:[
+    {title:'🅿️ Parking Vuela · Sevilla',rows:[
+      ['📍 Dirección','Ctra N-339 km 1, Sevilla'],
+      ['📞 Teléfono','954 260 260'],
+      ['🌐 Web','www.parkingvuela.es'],
+      ['🕒 Horario','24h / 365 días'],
+      ['🚐 Traslado','Minibús gratuito ida y vuelta (2 min)'],
+      ['👮 Seguridad','CCTV + vigilante nocturno'],
+      ['⏰ Cortesía','+4h gratis si el vuelo se retrasa'],
+      ['💰 Precio','Desde 9€/día']
+    ]},
+    {title:'🏠 Apartamento Bolonia',rows:[
+      ['🏠 Nombre','Mansarda Teatro Duse Centro'],
+      ['📍 Dirección','Via Cartoleria 17, 40124 Bolonia'],
+      ['📅 Check-in','~01:30 AM del día 2 (confirmar propietario)'],
+      ['📅 Check-out','Día 3, antes del transfer 04:55'],
+      ['📍 Zona','Centro histórico, cerca Piazza Maggiore']
+    ]}
+  ],
+  tips:[
+    {type:'danger',ic:'🚪',t:'<strong>CHECK-IN TARDÍO:</strong> Llegáis ~01:30 AM. Confirmar acceso autónomo al apartamento antes de salir de Badajoz. No os quedéis en la calle.'},
+    {type:'warn',ic:'🧳',t:'Ryanair: 10 kg cabina + 20 kg bodega. Atentos a los límites de equipaje.'},
+    {type:'info',ic:'🔌',t:'Italia usa enchufes tipo C/L (230V, 50Hz). Llevad adaptador si lo necesitáis.'},
+    {type:'danger',ic:'⏰',t:'Mañana (día 3) el Transfer sale a las <strong>04:55 AM</strong>. Dormid lo que podáis.'}
+  ],
+  curio:'🏛️ <strong>Bolonia tiene tres apodos:</strong> <em>la Rossa</em> (por sus tejados de tejas rojizas), <em>la Dotta</em> (la culta — su universidad, fundada en 1088, es la más antigua del mundo) y <em>la Grassa</em> (la gorda — por su gastronomía incomparable). Sus 53 km de pórticos medievales son Patrimonio UNESCO desde 2021.'
+},
+{
+  n:2, date:'2026-07-02', phase:'pre',
+  dn:'Jueves, 2 de Julio',
+  title:'Bolonia · Free Tour, Ragú y Aperitivo',
+  sub:'La Grassa os espera 🍝',
+  emoji:'🏛️🍝',
+  img:'https://images.unsplash.com/photo-1568495248636-6432b97bd949?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:44.49,lng:11.34,city:'Bolonia'},
+  tl:[
+    {t:'09:30',i:'🚶',title:'Salida del apartamento',desc:'Via Cartoleria 17 → hacia desayuno'},
+    {t:'09:45',i:'☕',title:'Desayuno en Zanzíbar',desc:'Cafetería acogedora, dueños amables, pastelerías deliciosas. Cappuccino + cornetto ~3€.',tag:'res'},
+    {t:'10:45',i:'📍',title:'Punto de encuentro Free Tour',desc:'Delante de la estatua de Luigi Galvani · Piazza Galvani. Llegar 10 min antes.',tag:'ok'},
+    {t:'11:00–13:00',i:'🗺️',title:'Free Tour "Los 7 Secretos de Bologna"',desc:'7 personas reservadas. ~2h. Historia, cultura y misterios. Propina: 10–15€/persona.',tag:'ok',hl:true},
+    {t:'13:15',i:'🍝',title:'Comida en Bolonia',desc:'Opciones: Osteria dell\'Orsa (9-10€, la más famosa) · La Salsamenteria (reserva 14:15) · Il Passatello. Ver abajo.'},
+    {t:'15:00–18:00',i:'🕓',title:'Tarde libre',desc:'Torre Asinelli 5€ (498 escalones, vistas épicas) · Basílica San Petronio (gratis) · Mercato di Mezzo · Jardines Margherita · Piazza Verdi.'},
+    {t:'18:00',i:'🍸',title:'Aperitivo boloñés',desc:'Le Stanze (Via Zamboni 40) · Medulla Vini (vinos biodinámicos, el "secreto mejor guardado") · Neaera Lounge Bar (5€ bebida+buffet) · Mercato delle Erbe.',hl:true},
+    {t:'20:30',i:'🍽️',title:'Cena en Bolonia',desc:'Cenar pronto. Mañana Transfer a las 04:55 AM.'},
+    {t:'22:00',i:'🛏️',title:'Descanso · Preparar maletas',desc:'⚠️ Alarma mañana a las 04:15. Transfer a las 04:55.',tag:'imp',hl:true}
+  ],
+  rests:[
+    {name:"Osteria dell'Orsa",rat:'⭐ El más famoso',price:'9–10€',tag:'Más económico',desc:'Via Mentana. Tagliatelle al ragù auténtico. Pasta artesanal. Puede haber cola, merece la pena.'},
+    {name:'La Salsamenteria Bologna',rat:'⭐ Con reserva',price:'15–20€',tag:'Reserva 14:15',desc:'Via Altabella 19/B. Gramigna con nata, solomillo de ternera. Local muy céntrico.'},
+    {name:'Il Passatello di Bologna',rat:'⭐ Tradicional',price:'15–20€',tag:'Reserva WhatsApp',desc:'Pasta casera y clásicos boloñeses. Fácil reservar por WhatsApp.'}
+  ],
+  tips:[
+    {type:'info',ic:'🍝',t:'En Bolonia se pide <strong>tagliatelle al ragù</strong>, nunca "spaghetti bolognese".'},
+    {type:'ok',ic:'🗺️',t:'Free Tour confirmado: 11:00, Piazza Galvani (estatua de Luigi Galvani). Llegar 10 min antes.'},
+    {type:'danger',ic:'⏰',t:'<strong>MAÑANA A LAS 04:55 AM</strong> sale el Transfer. Preparad maletas esta noche. Alarma a las 04:15.'},
+    {type:'warn',ic:'🎭',t:'Teatro Anatómico del Palazzo dell\'Archiginnasio: cierra 18:30, visitarlo en la tarde libre si hay interés.'}
+  ],
+  curio:'🗼 <strong>Torres Asinelli y Garisenda:</strong> Bolonia tuvo más de 180 torres medievales como símbolo del poder familiar. Hoy sobreviven 22. La Torre Asinelli mide 97,2 m y tiene 498 escalones; desde arriba se ve la "ciudad roja" y los Apeninos al horizonte. La Garisenda está inclinada casi 3,2°, más que la Torre de Pisa.'
+},
+{
+  n:3, date:'2026-07-03', phase:'pre',
+  dn:'Viernes, 3 de Julio',
+  title:'Bolonia → Atenas',
+  sub:'Vuelo madrugador y primer contacto 🏛️',
+  emoji:'✈️🏛️',
+  img:'https://images.unsplash.com/photo-1555993539-1732b0258235?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:37.98,lng:23.73,city:'Atenas'},
+  tl:[
+    {t:'04:30',i:'⏰',title:'Despertar y preparar maletas',desc:'Último check del apartamento.'},
+    {t:'04:55',i:'🚐',title:'Transfer privado → Aeropuerto BLQ',desc:'Via Cartoleria 17 → Aeropuerto Guglielmo Marconi (~20 min)',tag:'ok',hl:true},
+    {t:'07:00',i:'✈️',title:'Vuelo Ryanair FR6018',desc:'Bolonia BLQ → Atenas ATH · Nº reserva: 988971102',tag:'ok',hl:true},
+    {t:'10:10',i:'🛬',title:'Aterrizaje Atenas',desc:'Aeropuerto Eleftherios Venizelos. Recogida de maletas.'},
+    {t:'10:30',i:'🚐',title:'Transfer → Hotel Breeze Boutique Athens',desc:'Eleftherios Venizelos → Hotel (~35-45 min)',tag:'ok'},
+    {t:'11:15–11:30',i:'🏨',title:'Hotel Breeze Boutique Athens by Prima Hotels',desc:'Dejar maletas. NO hacer check-in ahora — habitaciones disponibles ~14:00. Salid directamente.',tag:'ok'},
+    {t:'11:45',i:'🚶',title:'Salida hacia Monastiraki / Plaka',desc:'A pie desde el hotel, 10-15 min.'},
+    {t:'12:00',i:'🎖️',title:'Cambio de guardia · Plaza Syntagma',desc:'Evzones con faldón. Cambio cada hora. Sin agobios si llegáis a las 13:00.'},
+    {t:'12:30–13:45',i:'🛍️',title:'Paseo Monastiraki + Plaka',desc:'Mercado de pulgas, tiendas, ambiente animado. Sin prisas.'},
+    {t:'14:00',i:'🍽️',title:'Comida en Plaka',desc:'Scholarhio (cocina casera, sin reservas) · To Paradosiako ⭐4.3 · O Glikis (local, tranquilo). ~15-20€.'},
+    {t:'16:00',i:'🍷',title:'Vino o cerveza (opcional)',desc:'Heteroclito Wine Bar ⭐4.8 · By The Glass · Oinoscent (300+ etiquetas griegas). Después de comer, no antes.',tag:'opt'},
+    {t:'16:30',i:'🏘️',title:'Anafiotika · IMPRESCINDIBLE',desc:'Barrio escondido bajo la Acrópolis. Casas blancas de isla griega. Gratis, 24h. No os lo perdáis.',tag:'imp',hl:true},
+    {t:'17:30',i:'🚶',title:'Paseo libre por Plaka',desc:'Tiendas, helado, bares. Sin agenda.'},
+    {t:'18:30',i:'🏛️',title:'GRAN DECISIÓN · Atardecer',desc:'A) Acrópolis 20€ (última entrada 19:30) · B) Colina de Filopapo (GRATIS, recomendado) · C) Monte Licabeto (7€ funicular, el mejor atardecer).',hl:true},
+    {t:'21:00',i:'🍽️',title:'Cena en Atenas',desc:'Nissos Seafood Tavern (favorita) · En Aithria Athens ⭐4.2 · Lazada ⭐4.5 · Mezedopoleio Thisio ⭐4.8.'},
+    {t:'23:00',i:'🍸',title:'Rooftop (OPCIONAL)',desc:'Couleur Locale ⭐4.5 (favorito, más barato) · A for Athens ⭐4.5 · 360 Cocktail Bar ⭐4.3. Solo una noche de rooftop en Atenas.',tag:'opt'}
+  ],
+  rests:[
+    {name:'Nissos Seafood Tavern',rat:'⭐ Favorita',price:'20–25€',tag:'Psiri',desc:'Taberna de marisco familiar. Pescado fresco. Puede haber cola ~30 min. Mi favorita para vosotros.'},
+    {name:'Restaurant Scholarhio',rat:'⭐ Auténtico',price:'15–20€',tag:'Sin reservas',desc:'Plaka. Cocina griega casera. Raciones enormes y precios razonables. Solo con cola.'},
+    {name:'Couleur Locale',rat:'⭐4.5 (2.8K)',price:'10–15€/copa',tag:'Rooftop',desc:'Monastiraki. Jazz, menos turístico, más auténtico. El mejor rooftop para vosotros.'}
+  ],
+  tips:[
+    {type:'info',ic:'💼',t:'NO hagáis check-in al llegar. Dejad las maletas y salid. A la vuelta (>14:00) estarán las habitaciones.'},
+    {type:'warn',ic:'🏛️',t:'<strong>Anafiotika:</strong> barrio bajo la Acrópolis con casas como islas griegas. Gratuito. IMPRESCINDIBLE.'},
+    {type:'info',ic:'🌅',t:'Ranking atardecer: 1️⃣ Licabeto · 2️⃣ Filopapo · 3️⃣ Rooftop · 4️⃣ Acrópolis. Decidid en el momento.'},
+    {type:'info',ic:'🍷',t:'El vino/vermut: después de comer, no antes. Así no acumuláis actividades y vais más relajados.'}
+  ],
+  curio:'🏛️ <strong>El Partenón en cifras:</strong> 70m de largo × 31m de ancho, 46 columnas exteriores. Construido entre 447-432 a.C. Cada columna tiene una ligera inclinación hacia dentro para parecer perfectamente recta al ojo humano — una ilusión óptica calculada por el arquitecto Ictino hace 2.500 años. No existe en él una sola línea perfectamente recta.'
+},
+{
+  n:4, date:'2026-07-04', phase:'pre',
+  dn:'Sábado, 4 de Julio',
+  title:'Atenas · Free Tour, Mercado y Rooftop',
+  sub:'El día completo en la ciudad eterna 🍷',
+  emoji:'🏺🌿',
+  img:'https://images.unsplash.com/photo-1555993539-1732b0258235?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:37.98,lng:23.73,city:'Atenas'},
+  tl:[
+    {t:'08:30',i:'☕',title:'Desayuno en el hotel',desc:'Incluido. Aprovechad bien.'},
+    {t:'10:15',i:'📍',title:'Punto de encuentro Free Tour',desc:'Confirmar con el guía (zona Syntagma o Monastiraki). Llegar 15 min antes.',tag:'ok'},
+    {t:'10:30–13:00',i:'🗺️',title:'Free Tour "Explore Athens the Local Way"',desc:'Español. ~2h30min. Syntagma, Monastiraki, Psiri, Mercado Central. Propina: 10–20€/persona.',tag:'ok',hl:true},
+    {t:'13:30',i:'🍽️',title:'Comida en Plaka',desc:'Scholarhio (si no fuisteis ayer) · To Paradosiako ⭐4.3 · O Glikis ⭐4.0. ~15-20€.'},
+    {t:'15:00',i:'🏠',title:'Regreso al hotel (opcional)',desc:'Ducha, descanso, preparar tarde. Según cansancio.',tag:'opt'},
+    {t:'16:00–17:30',i:'🛒',title:'Mercado Central Varvakios Agora',desc:'Si el free tour no lo cubrió. Especias, pescado, queso, carne. Experiencia auténtica.'},
+    {t:'17:30–19:30',i:'🏛️',title:'Tarde · Varias opciones',desc:'Filopapo (gratis, recomendado) · Licabeto (7€ funicular, mejor atardecer) · Anafiotika (si no fue ayer) · Compras Ermou / Plaka.'},
+    {t:'18:30–20:00',i:'🏛️',title:'Acrópolis (OPCIONAL · Para quien quiera)',desc:'20€. Última entrada 19:30. Comprar entradas en eticket.tap.gr la noche anterior.',tag:'opt'},
+    {t:'20:00',i:'🚿',title:'Regreso al hotel',desc:'Ducha y arreglo para la noche.'},
+    {t:'20:30–21:30',i:'🍷',title:'Aperitivo / Tapeo · Psiri o Thisio',desc:'Heteroclito Wine Bar ⭐4.8 · By The Glass · En Aithria Athens ⭐4.2 · Mezedopoleio Thisio ⭐4.8.'},
+    {t:'21:30',i:'🍽️',title:'Cena',desc:'Nissos (favorita, si no fuisteis viernes) · Sindibad ⭐4.5 (libanesa, música en vivo sábados) · The Greco\'s Project (hummus de berenjena).'},
+    {t:'23:00',i:'🍸',title:'Rooftop (si no lo hicisteis ayer)',desc:'Couleur Locale (favorito) · A for Athens · 360 Cocktail Bar.',tag:'opt',hl:true},
+    {t:'01:00',i:'🛏️',title:'Descanso',desc:'Mañana toca embarcar. Transfer a las 10:15.',tag:'imp'}
+  ],
+  rests:[
+    {name:'Couleur Locale',rat:'⭐4.5 (2.8K)',price:'10–15€/copa',tag:'🏆 Mi favorito',desc:'Monastiraki. Jazz, menos turístico, más auténtico y barato. La noche de rooftop en Atenas.'},
+    {name:'Nissos Seafood Tavern',rat:'⭐ Favorita',price:'20–25€',tag:'Psiri',desc:'Si no fuisteis ayer: esta es la noche.'},
+    {name:'Sindibad Restaurant',rat:'⭐4.5 (499)',price:'15–25€',tag:'Sábado: música en vivo',desc:'Libanesa. Hummus superb. Shisha disponible. Música en vivo los sábados.'}
+  ],
+  tips:[
+    {type:'ok',ic:'🗺️',t:'El free tour visita Syntagma, Monastiraki, Psiri y el Mercado Central. Completará lo de ayer.'},
+    {type:'warn',ic:'🏛️',t:'Acrópolis: si vais, comprad entradas online en <strong>eticket.tap.gr</strong> esta noche. ~20€/persona.'},
+    {type:'ok',ic:'🍸',t:'Una sola noche de rooftop en Atenas. Si no fue ayer, esta es la noche. Couleur Locale: menos caro, más local.'},
+    {type:'danger',ic:'⏰',t:'<strong>MAÑANA:</strong> Transfer a las <strong>10:15</strong> desde el hotel → Puerto de El Pireo. ¡EMBARQUE DEL CRUCERO!'}
+  ],
+  curio:'🏛️ <strong>La palabra democracia nació en Atenas:</strong> en el s. V a.C. cualquier ciudadano libre (hombre) podía hablar y votar en el Ágora sobre las leyes de la ciudad. El concepto que gobierna el mundo occidental fue inventado en estas piedras hace 2.500 años. "Demokratia": demos (pueblo) + kratos (poder).'
+},
+{
+  n:5, date:'2026-07-05', phase:'ship',
+  dn:'Domingo, 5 de Julio',
+  title:'Embarque · Norwegian Pearl',
+  sub:'¡El crucero empieza! 🚢🎉',
+  emoji:'⚓🚢',
+  img:'https://images.unsplash.com/photo-1548574505-5e239809ee19?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:37.94,lng:23.63,city:'El Pireo'},
+  tl:[
+    {t:'08:30',i:'☕',title:'Desayuno en el hotel',desc:'Último desayuno en tierra firme. Aprovechadlo.'},
+    {t:'09:30',i:'🧳',title:'Preparar maletas + Check-out hotel',desc:'Revisad que no os dejáis nada.'},
+    {t:'10:15',i:'🚐',title:'Transfer hotel → Puerto de El Pireo',desc:'Transfer privado reservado. El conductor espera 15 min.',tag:'ok',hl:true},
+    {t:'10:45–11:00',i:'⚓',title:'Llegada · Cruise Terminal A – Miaoulis',desc:'El barco zarpa a las 17:00. Llegáis con tiempo.'},
+    {t:'11:00',i:'🧳',title:'Entrega maletas al personal del barco',desc:'Etiquetarlas bien con la pegatina de la cabina. Las encontraréis en las cabinas ~14:00.',tag:'imp'},
+    {t:'11:15',i:'🛂',title:'Proceso de embarque',desc:'Control seguridad → Check-in documentación → Embarque al barco. Con check-in online: muy rápido.',tag:'ok'},
+    {t:'~11:45',i:'🎉',title:'¡PRIMER PASO A BORDO DEL NORWEGIAN PEARL!',desc:'',hl:true},
+    {t:'12:00',i:'📋',title:'Primeras gestiones a bordo',desc:'1) Reservar mesa para los 7 en comedor principal a las 20:30. 2) Unificar reservas Cagney\'s (4+6). 3) Confirmar Le Bistró y Moderno Churrascaria. 4) Descargar app NCL.',hl:true},
+    {t:'13:00',i:'🍽️',title:'Almuerzo a bordo',desc:'Garden Café (buffet, cubierta 12) · O\'Sheehan\'s (pub irlandés, cubierta 8, 24h).'},
+    {t:'14:00',i:'🛏️',title:'Acceso a las cabinas',desc:'Dejad las maletas y disfrutad del balcón.'},
+    {t:'14:00–15:30',i:'🏊',title:'FREETIME · Explorad el barco',desc:'Piscina y jacuzzis (cubierta 12) · Spinnaker Lounge · Bar de piscina · Tiendas, casino, spa, bolera.'},
+    {t:'15:30–16:00',i:'🚨',title:'MUSTER DRILL · OBLIGATORIO',desc:'Simulacro de emergencia. Id al punto asignado (en la puerta de la cabina + tarjeta embarque). Dura 20-45 min. Ascensores paran.',tag:'imp',hl:true},
+    {t:'16:45',i:'🥂',title:'Preparar brindis · Champán de Ángel',desc:'Subid a cubierta o al balcón. El champán está en la cabina de Ángel. ¡No lo olvidéis!'},
+    {t:'17:00',i:'⚓',title:'¡ZARPAMOS! Brindis colectivo',desc:'El barco se aleja de El Pireo. Brindis. Foto de grupo. 🥂',hl:true},
+    {t:'20:30',i:'🍽️',title:'Primera cena a bordo',desc:'Summer Palace o Indigo. Mesa para los 7.',tag:'ok'},
+    {t:'22:00',i:'🎭',title:'Espectáculo presentación',desc:'Stardust Theatre. Consultar hora exacta en Freestyle Daily.'},
+    {t:'23:30',i:'🍸',title:'Copas',desc:'Spinnaker Lounge o Bar City.'}
+  ],
+  cards:[
+    {title:'🛏️ Cabinas · Norwegian Pearl',rows:[
+      ['Raúl e Inés','Cabina 9152'],
+      ['Eva y Francis','Cabina 9166'],
+      ['Lupe y Fefi','Cabina 9664'],
+      ['Ángel','Cabina 11128']
+    ]},
+    {title:'🍽️ Restaurantes NCL Pearl (principales)',rows:[
+      ['Summer Palace','Comedor principal Asian · incluido'],
+      ['Indigo','Comedor principal · incluido'],
+      ['Garden Café','Buffet cubierta 12 · incluido'],
+      ["O'Sheehan's","Pub irlandés cubierta 8 · 24h · incluido"],
+      ['Le Bistro','Francés especialidad · RESERVADO'],
+      ["Cagney's Steakhouse","Parrilla americana · RESERVADO"],
+      ['Moderno Churrascaria','Brasileña · RESERVADO']
+    ]}
+  ],
+  tips:[
+    {type:'danger',ic:'📋',t:'<strong>INMEDIATAMENTE AL SUBIR:</strong> ir al mostrador de reservas (Restaurant Reservations Desk) para pedir mesa para los 7 a las 20:30 todos los días.'},
+    {type:'danger',ic:'📋',t:'<strong>Cagney\'s:</strong> tenéis dos reservas (4 personas + 6 personas) — UNIFICARLAS para que los 7 cenéis juntos. Mostrador de reservas o teléfono.'},
+    {type:'imp warn',ic:'🚨',t:'Muster Drill OBLIGATORIO ~15:30-16:00. No os la saltéis. Confirmar hora en el Freestyle Daily.'},
+    {type:'ok',ic:'🥂',t:'El champán de Ángel está en su cabina. ¡No lo olvidéis para el brindis de las 17:00!'},
+    {type:'info',ic:'📱',t:'Descargar la <strong>app de NCL</strong>: es la mejor forma de ver el Freestyle Daily y gestionar reservas.'}
+  ],
+  curio:'🚢 <strong>Norwegian Pearl en cifras:</strong> 294 m de eslora · 94.000 toneladas brutas · 2.394 pasajeros + 1.084 tripulantes · 16 bares y restaurantes · 3 piscinas · teatro · casino · bolera · campo de baloncesto. Botado en 2006 y navega bajo bandera de Las Bahamas.'
+},
+{
+  n:6, date:'2026-07-06', phase:'ship',
+  dn:'Lunes, 6 de Julio',
+  title:'Santorini 🇬🇷',
+  sub:'La caldera volcánica más espectacular del Mediterráneo 🌋',
+  emoji:'🌋🤍🌅',
+  img:'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:36.39,lng:25.46,city:'Santorini'},
+  port:{arr:'07:00',dep:'18:00',type:'Fondeo (tender)',limit:'16:00 en el muelle de Skala'},
+  tl:[
+    {t:'07:00',i:'🌅',title:'Llegada Santorini · Entrada a la caldera',desc:'SUBID A CUBIERTA. La vista de los acantilados blancos al amanecer es espectacular.',hl:true},
+    {t:'07:30–08:15',i:'☕',title:'Desayuno en el restaurante principal',desc:'Summer Palace o Indigo. Primera hora: menos gente.'},
+    {t:'08:30',i:'⛴️',title:'Salida en tender hacia Skala',desc:'<strong>Bajar temprano es clave.</strong> Coincidís con MSC Sinfonia + Explorer of the Seas (miles de pasajeros).',hl:true},
+    {t:'09:00',i:'🚡',title:'Llegada Skala → Subida a Fira',desc:'Teleférico recomendado ~10€. Presupuestad 20€ por persona ida+vuelta. Cola teleférico si >45 min: bajad por escaleras (587 escalones).'},
+    {t:'09:30–10:15',i:'🏘️',title:'Recorrido por Fira',desc:'Catedral, Plaza Principal, calles comerciales. Lo esencial.'}
+  ],
+  plans:[
+    {id:'A',label:'PLAN A · RECOMENDADO',rec:true,title:'Fira → Firostefani → Imerovigli (Ruta de los Acantilados)',
+     steps:['10:15–11:30: Caminata (60-90 min). Borde del acantilado hacia el norte. Bien señalizada.','Firostefani (10-15 min desde Fira): Iglesia de las Tres Campanas (Three Bells of Fira). Uno de los miradores más fotografiados.','Imerovigli (30-40 min): Punto más alto de la caldera. Vistas épicas, menos gente que Oia.','11:30–12:15 (opcional): Desviación a Skaros Rock. Vistas impresionantes.','12:30–13:30: Comida en Imerovigli o Firostefani.','14:15: Bus de vuelta a Fira (~2,20€, cada 20-30 min).','15:00: Inicio bajada a Skala.','15:15: Bajar andando (evita colas teleférico >1h).']},
+    {id:'B',label:'PLAN B',rec:false,title:'Oia (solo si queréis la foto icónica)',
+     steps:['Misma logística inicial.','12:00: Bus Fira → Oia (20-25 min, ~2,30€).','12:30–14:00: Visita Oia (castillo, molino, callejuelas).','13:30-14:00: Comida rápida.','14:30: Bus de vuelta a Fira.','15:15: Bajada a Skala.']}
+  ],
+  tl2:[
+    {t:'16:00',i:'⛴️',title:'⚠️ ÚLTIMO TENDER de regreso al barco',desc:'¡No os arriesguéis a perderlo!',tag:'imp',hl:true},
+    {t:'16:30–19:00',i:'🏊',title:'Freetime en el barco',desc:'Piscina, jacuzzis, copas.'},
+    {t:'20:39',i:'🌅',title:'Atardecer navegando',desc:'Momento perfecto para foto de grupo desde cubierta.',hl:true},
+    {t:'21:15–21:30',i:'🍽️',title:'Cena · LE BISTRO',desc:'Restaurante francés de especialidad. Unificar las 2 reservas (4+6) → mesa para los 7 juntos.',tag:'ok',hl:true},
+    {t:'22:30–00:30',i:'🎉',title:'Posible Glow Party (antes White Party)',desc:'Cubierta piscina. Vestir de blanco o neón. Confirmar día/hora en Freestyle Daily.',tag:'opt'}
+  ],
+  rests:[
+    {name:"Let's Eat · Imerovigli",rat:'⭐4.6',price:'15–25€',tag:'Recomendado',desc:'Muy buena relación calidad-precio. Vistas a la caldera.'},
+    {name:"Jimmy's Souvlaki · Imerovigli",rat:'⭐⭐⭐⭐',price:'8–12€',tag:'Rápido',desc:'Gyros rápido y económico. Perfecto si no queréis perder tiempo comiendo.'},
+    {name:'Simos Taverna · Firostefani',rat:'⭐ Auténtico',price:'15–20€',tag:'Tradicional',desc:'Cocina griega tradicional, muy auténtica.'}
+  ],
+  tips:[
+    {type:'danger',ic:'⏰',t:'<strong>Hora límite regreso:</strong> 16:00 en el muelle de Skala. Empezad la bajada a las 15:00.'},
+    {type:'warn',ic:'🚡',t:'Si la cola del teleférico >45 min, bajad andando por las escaleras. Más rápido y mejores vistas.'},
+    {type:'info',ic:'☀️',t:'Llevar agua y protector solar. Calor intenso y poca sombra en la ruta de los acantilados.'},
+    {type:'ok',ic:'🏆',t:'<strong>Plan A gana:</strong> Oia tiene más turismo y menos autenticidad. El Plan A ofrece las mejores vistas de la caldera, sin colas, con tiempo para disfrutar.'}
+  ],
+  curio:'🌋 <strong>Santorini es un supervolcán:</strong> la caldera que veis es el resultado de una erupción catastrófica ~1600 a.C. que destruyó la civilización minoica y probablemente inspiró el mito de la Atlántida. El arco de islas que rodea la laguna ES el cráter. La última erupción submarina fue en 1950. Los sismólogos monitorean la actividad constantemente.'
+},
+{
+  n:7, date:'2026-07-07', phase:'ship',
+  dn:'Martes, 7 de Julio',
+  title:'Katákolon 🇬🇷',
+  sub:'Día de relax en el barco y cena especial 🎂',
+  emoji:'🏛️🫒🌊',
+  img:'https://images.unsplash.com/photo-1601648764658-b8a1ccfb8e08?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:37.64,lng:21.32,city:'Katákolon'},
+  port:{arr:'09:00',dep:'19:00',type:'Puerto directo',limit:'18:00 en el barco'},
+  tl:[
+    {t:'08:00–09:00',i:'☕',title:'Desayuno tranquilo',desc:'Summer Palace. Horario desayuno: 7:30-9:30.'},
+    {t:'09:30–11:30',i:'🚶',title:'Paseo por Katákolon (opcional)',desc:'Calle principal, café en Porto Cafe · Helado en Maniera Gelateria ⭐4.7 · Playa a 180m del puerto (piedras, llevad chanclas).',tag:'opt'},
+    {t:'12:00–13:30',i:'🍽️',title:'Comida en el barco',desc:"O'Sheehan's (pub 24h) o Garden Café (buffet). Comedor principal puede estar cerrado."},
+    {t:'14:00–18:00',i:'🏊',title:'FREETIME EN EL BARCO ⭐',desc:'Piscina, jacuzzis, tumbonas, cócteles, risas y relax. El plan estrella del día. Descansad bien.',hl:true},
+    {t:'18:00',i:'⚓',title:'A bordo',desc:'El barco zarpa a las 19:00.'},
+    {t:'21:30',i:'🥩',title:'CENA ESPECIAL · CAGNEY\'S STEAKHOUSE 🎂',desc:'Dos reservas (4+6) ambas a las 21:30. UNIFICARLAS para los 7 juntos. Pedid el Surf & Turf (filete+langosta) o el chuletón.',tag:'ok',hl:true},
+    {t:'23:30',i:'🍸',title:'Copas · Celebración',desc:"Spinnaker Lounge o Bar City."}
+  ],
+  rests:[
+    {name:'Porto Cafe · Katákolon',rat:'⭐⭐⭐⭐',price:'5–10€',tag:'Puerto',desc:'Frente al puerto. Vistas al mar. Café, helado, refresco.'},
+    {name:'Maniera Gelateria · Katákolon',rat:'⭐4.7 (488)',price:'3–5€',tag:'Heladería',desc:'Puerto. Sabores únicos como Blueberry-ricotta. También gofres y pancakes.'}
+  ],
+  tips:[
+    {type:'danger',ic:'🍽️',t:'Si no habéis unificado las reservas de Cagney\'s (4+6) → hacedlo HOY en el mostrador de reservas o por teléfono. ¡Los 7 juntos!'},
+    {type:'ok',ic:'🏊',t:'Hoy es el día de relax del crucero. Ya vendréis cansados de Santorini y por delante tenéis Corfú, Kotor, Dubrovnik, Koper y Venecia. La piscina es el plan.'},
+    {type:'warn',ic:'🏖️',t:'Playa de Katákolon: a 180m del puerto (girando a la izquierda al salir del muelle). Es de piedras — llevar calzado de agua o chanclas.'}
+  ],
+  curio:'🏛️ <strong>Olimpia está a 40 km:</strong> los primeros Juegos Olímpicos registrados fueron en 776 a.C. Solo podían participar hombres griegos libres. La victoria era el mayor honor posible — más que el dinero o el poder. El estadio original cabía 40.000 espectadores. La llama olímpica sigue encendiéndose aquí antes de cada Juegos modernos.'
+},
+{
+  n:8, date:'2026-07-08', phase:'ship',
+  dn:'Miércoles, 8 de Julio',
+  title:'Corfú 🇬🇷',
+  sub:'La isla verde y más veneciana de Grecia 🌿🏰',
+  emoji:'🌿🏰🏖️',
+  img:'https://images.unsplash.com/photo-1603208274578-e08ec20cb3b6?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:39.62,lng:19.92,city:'Corfú'},
+  port:{arr:'07:00',dep:'17:00',type:'Puerto Nuevo de Corfú (shuttle gratuito)',limit:'15:45 en el puerto'},
+  tl:[
+    {t:'07:30–08:15',i:'☕',title:'Desayuno tranquilo',desc:'Summer Palace.'},
+    {t:'08:30',i:'🚌',title:'Desembarque + Shuttle gratuito al centro',desc:'Os deja cerca de Plaza Spianada. 5 min en shuttle vs 25-30 min andando. <strong>Usad el shuttle.</strong>',hl:true},
+    {t:'09:00–10:15',i:'🗺️',title:'Free Tour en Corfú',desc:'Punto de encuentro: estatua de Ioannis Kapodistrias (Plaza Spianada). Español. Sin coste (propinas). Duración 1h15min. Llegar 10-15 min antes.',tag:'ok',hl:true},
+    {t:'10:20–10:40',i:'☕',title:'El Listón (The Liston)',desc:'Soportales de inspiración francesa. Sentarse 15 min: café, frappé o cerveza. Probablemente la plaza con más ambiente de toda Grecia.',hl:true},
+    {t:'10:45–11:00',i:'📸',title:'Mirador · Fortaleza Vieja (exterior)',desc:'No hace falta entrar. Mejores fotos de Corfú desde el exterior. Al lado de Faliraki.'},
+    {t:'11:00–13:45',i:'🏖️',title:'Playa Faliraki',desc:'Pequeña, arena+roca, agua muy limpia. Para un baño y una cerveza con vistas, no para 4h. Bares y restaurantes en la playa. Bañador, toalla, crema.',hl:true},
+    {t:'13:45',i:'🚌',title:'Salida de la playa',desc:'Shuttle al barco (15 min). Llegada al barco ~14:15.'},
+    {t:'15:00–15:30',i:'🍽️',title:'Comida en el barco',desc:"Garden Café u O'Sheehan's. Comedor principal puede estar cerrado."},
+    {t:'16:00',i:'⚓',title:'A bordo · Zarpa 17:00',desc:'Disfrutad de las vistas desde cubierta.'}
+  ],
+  rests:[
+    {name:'Tratamento Cafe · Corfú Town',rat:'⭐4.4',price:'8–15€',tag:'Centro',desc:'Muy buena opción en el casco antiguo.'},
+    {name:'Heladerías artesanales',rat:'⭐ Varias',price:'3–5€',tag:'El Listón y casco antiguo',desc:'Cualquier heladería artesanal es buena opción.'}
+  ],
+  tips:[
+    {type:'ok',ic:'🚌',t:'El shuttle gratuito ahorra 25 min a pie con el calor. Úsadlo sin duda.'},
+    {type:'info',ic:'☕',t:'El Listón: no paséis de largo. Sentarse 15 min. Es el corazón de Corfú y una de las plazas más bonitas de Grecia.'},
+    {type:'warn',ic:'🏖️',t:'Salid de Faliraki a las 13:45 sin falta. Llegada al barco 14:15, ducha, comida. Regreso máximo 15:45.'},
+    {type:'info',ic:'👟',t:'Casco antiguo empedrado: calzado cómodo. Para la playa: chanclas.'}
+  ],
+  curio:'🏰 <strong>Corfú, la más veneciana de Grecia:</strong> Venecia gobernó la isla 411 años (1386-1797). El Listón es una copia exacta de la Rue de Rivoli de París, diseñada por el mismo arquitecto napoleónico. Es la única ciudad griega que nunca fue conquistada por los otomanos — sus murallas venecianas la hicieron inexpugnable.'
+},
+{
+  n:9, date:'2026-07-09', phase:'ship',
+  dn:'Jueves, 9 de Julio',
+  title:'Kotor · Montenegro 🇲🇪',
+  sub:'Uno de los 3 mejores momentos de todo el crucero ⛰️',
+  emoji:'🏔️🦁⛵',
+  img:'https://images.unsplash.com/photo-1629794226890-9e4ad5dc0aef?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:42.42,lng:18.77,city:'Kotor'},
+  port:{arr:'07:30',dep:'17:00',type:'Fondeo (tender)',limit:'15:30 en el muelle de tenders'},
+  tl:[
+    {t:'06:15',i:'⏰',title:'⭐⭐⭐ DESPERTADOR · ENTRADA A LA BAHÍA',desc:'NO OS LO PERDÁIS. Es uno de los 3 mejores momentos de todo el crucero.',tag:'imp',hl:true},
+    {t:'06:25–07:10',i:'🌅',title:'Entrada Bahía de Kotor · Cubierta 15-16',desc:'Lado de babor (izquierda mirando hacia proa). 45 minutos: Estrecho de Verige · Perast · Nuestra Señora de las Rocas · montañas · pequeños pueblos · el barco girando dentro del fiordo.',hl:true},
+    {t:'07:20–07:55',i:'☕',title:'Desayuno tranquilo',desc:'Summer Palace. Calculad 35-45 min para 7 sin prisas.'},
+    {t:'08:05',i:'⛴️',title:'Inicio desembarque en tender',desc:'Ser de los primeros en tierra.'},
+    {t:'08:20–08:30',i:'🚶',title:'Llegada a tierra',desc:'El puerto está a solo 100m de la Puerta del Mar.'},
+    {t:'08:40',i:'💶',title:'Punto de encuentro excursión · Blue Cave',desc:'Presentarse, pagar en <strong>EFECTIVO</strong> (Poseidon o Hawaii — ambas solo efectivo). Organizar chalecos.',tag:'imp'},
+    {t:'09:00–12:00',i:'⛵',title:'EXCURSIÓN BLUE CAVE (3h)',desc:'Nuestra Señora de las Rocas ✅ · Perast (vista) ✅ · Túneles submarinos ✅ · Isla Mamula ✅ · Blue Cave ✅ · Tiempo para bañarse ✅',tag:'ok',hl:true},
+    {t:'12:15–14:15',i:'🏛️',title:'Casco Antiguo de Kotor',desc:'Puerta del Mar → Plaza de Armas → Torre del Reloj → Catedral San Trifón → Iglesia San Lucas → Iglesia San Nicolás → Puerta Norte → murallas medievales → compras → helado → Puerta del Mar.'},
+    {t:'12:45',i:'📸',title:'Mirador Secreto · Puente río Škurda',desc:'Pequeño puente junto a la Puerta Norte. Una de las mejores fotos de Kotor. Muy poca gente lo hace.',hl:true},
+    {t:'13:15',i:'⛲',title:'Fuente Karampana (opcional)',desc:'Uno de los lugares más bonitos del casco antiguo. Mucha gente pasa de largo. Vale la pena.',tag:'opt'},
+    {t:'13:30',i:'☕',title:'Parada para tomar algo',desc:"CAVE Coffee ⭐5 · Marshall's Gelato ⭐4.9 (la mejor heladería) · Cerveza Nikšićko."},
+    {t:'14:00',i:'📸',title:'Foto imprescindible · Puerta del Mar',desc:'Mirando hacia las murallas. La foto típica de Kotor.',hl:true},
+    {t:'14:15',i:'🚶',title:'Regreso caminando al barco',desc:''},
+    {t:'14:30',i:'🍽️',title:'Comida en el barco',desc:"Buffet u O'Sheehan's."},
+    {t:'15:30',i:'🏊',title:'Freetime en el barco',desc:''},
+    {t:'16:45',i:'📢',title:'Subid todos a cubierta',desc:''},
+    {t:'17:00',i:'🌅',title:'⭐⭐⭐ SALIDA DE LA BAHÍA DE KOTOR',desc:'NO OS LA PERDÁIS. La luz cambia totalmente. Es otro espectáculo completamente diferente.',hl:true},
+    {t:'21:15',i:'🍽️',title:'Cena · Comedor principal',desc:'Summer Palace o Indigo. Mesa reservada.'}
+  ],
+  rests:[
+    {name:"Marshall's Gelato",rat:'⭐4.9 (90 res.)',price:'3–5€',tag:'🏆 La mejor de Kotor',desc:'Sabores intensos y naturales. Si hay cola, merece la pena.'},
+    {name:'Cattarissimo',rat:'⭐4.6',price:'3–5€',tag:'Pistacho épico',desc:'Pistacho "de otro nivel". Muy recomendada.'},
+    {name:'CAVE Coffee Specialty',rat:'⭐5',price:'4–7€',tag:'Solo efectivo',desc:'Frente al paseo marítimo. El mejor café de la ciudad.'}
+  ],
+  tips:[
+    {type:'danger',ic:'⏰',t:'06:15 despertador para ver la <strong>entrada a la Bahía</strong>. Si no madrugáis, ved la salida a las 17:00. No falléis en ninguna de las dos.'},
+    {type:'danger',ic:'💶',t:'Excursión Blue Cave: llevar dinero en <strong>EFECTIVO</strong>. Tanto Poseidon como Hawaii cobran solo en efectivo.'},
+    {type:'warn',ic:'🧱',t:'NO subir a las Murallas. Con la excursión Blue Cave ya tenéis suficiente contenido y el tiempo es justo.'},
+    {type:'danger',ic:'⏰',t:'<strong>Último tender: 15:30.</strong> Estad en el muelle con tiempo. No os arriesguéis.'},
+    {type:'ok',ic:'🐱',t:'Kotor es "la ciudad de los gatos". Los encontraréis por todas partes del casco antiguo.'}
+  ],
+  curio:'⚓ <strong>Kotor fue veneciana 400 años:</strong> el León de San Marcos (símbolo de Venecia) aparece en puertas, palacios, murallas y escudos por todo el casco antiguo. Buscadlos durante el paseo. La ciudad nunca fue conquistada por los otomanos, gracias a unas murallas que suben 1.350 metros por la montaña hasta la Fortaleza de San Juan.'
+},
+{
+  n:10, date:'2026-07-10', phase:'ship',
+  dn:'Viernes, 10 de Julio',
+  title:'Dubrovnik 🇭🇷',
+  sub:'La Perla del Adriático ⚠️ Escala MUY ajustada',
+  emoji:'🧱🌊🎭',
+  img:'https://images.unsplash.com/photo-1555610591-1698ad2b3636?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:42.65,lng:18.09,city:'Dubrovnik'},
+  port:{arr:'07:00',dep:'15:00',type:'Puerto de Gruž (3 km del casco antiguo)',limit:'⚠️ 14:00 en el puerto (muy justo)'},
+  tl:[
+    {t:'07:45',i:'🛌',title:'Despertarse tranquilamente',desc:'Tras el madrugón de Kotor, hoy toca descansar un poco más.'},
+    {t:'08:00–08:40',i:'☕',title:'Desayuno tranquilo',desc:'Summer Palace. Sin prisas.'},
+    {t:'08:45',i:'🚶',title:'Desembarque',desc:'Dirección Bus station Kantafig 2 (junto al puerto).'},
+    {t:'09:20',i:'🚗',title:'Bolt reservado → Pile Gate',desc:'Recogida en Bus station Kantafig 2. Estad en el punto a tiempo.',tag:'ok',hl:true},
+    {t:'09:35–10:15',i:'📸',title:'Ruta fotográfica antes del Free Tour',desc:'Puerta de Pile (foto obligada) → Puente de Piedra → Fuente de Onofrio → primer paseo por Stradun.'},
+    {t:'10:15',i:'📍',title:'Punto encuentro Free Tour',desc:'Ulica Vrata od Ploča (Puerta Ploče), frente a la Fortaleza Revelin, junto al cañón. 10-15 min antes.',tag:'ok'},
+    {t:'10:30–12:15',i:'🗺️',title:'Free Tour "Dubrovnik"',desc:'1h45min. Español. República de Ragusa (siglos XIII-XVIII). Palacio Sponza, Stradun, San Salvador. Llevar 1€/persona efectivo para auriculares. Propina: 10-15€/persona.',tag:'ok',hl:true},
+    {t:'12:15–13:05',i:'🚶',title:'Paseo libre',desc:'Plaza Luža (Torre Reloj, San Blas, Orlando) → Palacio Sponza → Palacio Rector (fachada) → Puerto Viejo con Lokrum → Escaleras Jesuitas (Juego de Tronos) → Calle Prijeko → Calle Od Puča.'},
+    {t:'12:50–13:05',i:'🍦',title:"Helado en Peppino's",desc:"La mejor heladería de Dubrovnik. Alternativas: Dolce Vita o aRoma Gelato.",hl:true},
+    {t:'13:05–13:15',i:'🍺',title:'Cerveza rápida (solo si vais bien)',desc:'Dubravka 1836, junto a Pile Gate.',tag:'opt'},
+    {t:'13:20',i:'🚗',title:'⚠️ BOLT DE REGRESO · Pile Gate → Puerto',desc:'Recogida en Pile Gate. ESTAD EN EL PUNTO A ESTA HORA SIN FALTA.',tag:'imp',hl:true},
+    {t:'13:45',i:'⚓',title:'Llegada al barco',desc:'Tiempo de sobra para embarcar.'},
+    {t:'14:00',i:'🍽️',title:'Comida en el barco',desc:"Buffet u O'Sheehan's."},
+    {t:'15:00',i:'⛵',title:'Salida de Dubrovnik desde cubierta',desc:'Despedida de la ciudad. '},
+    {t:'21:30',i:'🥩',title:'Cena · MODERNO CHURRASCARIA',desc:'Restaurante brasileño de especialidad. Dos reservas (2+6) ambas a las 21:30. UNIFICAR para los 7.',tag:'ok',hl:true}
+  ],
+  rests:[
+    {name:"Peppino's",rat:'⭐ La mejor',price:'4–6€',tag:'Dubrovnik',desc:'La heladería más famosa de Dubrovnik. Imprescindible.'},
+    {name:'Dolce Vita',rat:'⭐ Artesanal',price:'3–5€',tag:'Alternativa',desc:'Excelente helado artesanal.'},
+    {name:'Dubravka 1836',rat:'⭐⭐⭐⭐',price:'5–10€',tag:'Bar · Junto a Pile Gate',desc:'Cerveza rápida antes del Bolt de las 13:20.'}
+  ],
+  tips:[
+    {type:'danger',ic:'⏰',t:'<strong>Horario MUY ajustado.</strong> Barco hasta las 15:00. Bolt de vuelta a las 13:20 SIN FALTA desde Pile Gate.'},
+    {type:'warn',ic:'🚗',t:'Bolt ida: 09:20 en Kantafig 2. Bolt vuelta: <strong>13:20 en Pile Gate.</strong> Estad puntuales en ambos puntos.'},
+    {type:'info',ic:'💶',t:'Llevar 1€/persona en efectivo para auriculares del Free Tour (si el grupo supera 10 personas).'},
+    {type:'danger',ic:'📋',t:'Moderno Churrascaria: unificar las 2 reservas (2+6) si aún no lo habéis hecho.'},
+    {type:'info',ic:'🎬',t:'Juego de Tronos: Escaleras Jesuitas (Walk of Shame) · Puerta de Pile · Stradun · Palacio del Rector.'}
+  ],
+  curio:'⚓ <strong>La República de Ragusa sobrevivió 450 años:</strong> fue un estado independiente (1358-1806) que negoció con turcos, venecianos y el Papa simultáneamente para no caer bajo ninguno. Tenía embajadores en 50 países, prohibió la esclavitud en 1416 y fue uno de los primeros estados en reconocer la independencia de EE.UU. en 1776.'
+},
+{
+  n:11, date:'2026-07-11', phase:'ship',
+  dn:'Sábado, 11 de Julio',
+  title:'Koper · Eslovenia 🇸🇮',
+  sub:'Ruta e-bike por la costa del Adriático 🚴',
+  emoji:'🚴🌊🍷',
+  img:'https://images.unsplash.com/photo-1588867702719-969c8ac938d3?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:45.55,lng:13.73,city:'Koper'},
+  port:{arr:'09:30',dep:'20:30',type:'Puerto directo (junto al casco antiguo)',limit:'19:30 en el barco'},
+  tl:[
+    {t:'Noche ant.',i:'📋',title:'Preparar desayuno para llevar',desc:'Preguntad en Guest Services si NCL permite breakfast to-go. Si no: desayunad bien y llevad fruta/snacks.',tag:'opt'},
+    {t:'08:30–09:20',i:'☕',title:'Desayuno tranquilo',desc:'Summer Palace. Comed bien antes de la ruta.'},
+    {t:'09:30',i:'⚓',title:'Llegada barco a Koper',desc:''},
+    {t:'09:45',i:'🚶',title:'Desembarque → POGAČAR Rent a Bike',desc:'5-7 minutos andando desde el barco.',tag:'ok'},
+    {t:'10:00–10:15',i:'🚲',title:'Entrega bicis · Pago · Explicación ruta',desc:'6 E-Bikes Specialized. Cascos, candados, botellas, mapa. Pago en efectivo (~34€/persona, 15% dto.).',tag:'ok',hl:true},
+    {t:'10:15',i:'🏁',title:'INICIO DE LA RUTA',desc:'Koper → Žusterna (sin parar) → Izola (5-10min) → Belvedere ⭐ → Strunjan → Portorož (5min) → PIRAN ⭐⭐⭐ (13:00-15:00) → Parenzana → Koper. 40 km / 410m desnivel (fácil con e-bike).',hl:true},
+    {t:'~10:35',i:'🏘️',title:'Izola (5-10 min)',desc:'Fotos del puerto y paseo marítimo.'},
+    {t:'~11:00',i:'📸',title:'⭐ Belvedere (15-20 min)',desc:'El mejor mirador del Adriático esloveno. Vista completa de Izola, Strunjan y el mar. IMPRESCINDIBLE.',hl:true},
+    {t:'~12:00',i:'🌊',title:'Portorož (5 min)',desc:'Ver el paseo marítimo y el ambiente elegante.'},
+    {t:'13:00',i:'🏛️',title:'⭐⭐⭐ PIRAN · Llegada (2h)',desc:'El gran objetivo del día. Plaza Tartini · Iglesia San Jorge (opcional, mejores vistas) · Puerto · Murallas · Faro · calles venecianas.',hl:true},
+    {t:'15:30',i:'🚴',title:'Salida de Piran · Regreso por La Parenzana',desc:'Antigua vía ferroviaria → hoy vía verde. Bosques mediterráneos · puentes históricos · Túnel Valeta (llevar luces) · viñedos y olivares · miradores sobre el Adriático.',hl:true},
+    {t:'17:00–17:15',i:'🚲',title:'Devolución bicicletas · POGAČAR',desc:''},
+    {t:'17:15–17:30',i:'🍦',title:'Helado opcional en Koper',desc:'Plaza Tito o paseo marítimo.',tag:'opt'},
+    {t:'17:30',i:'⚓',title:'Regreso al barco',desc:'5-7 min andando. ¡A bordo con mucho margen!'},
+    {t:'18:00',i:'🍽️',title:'Comida tardía / merienda en el buffet',desc:''},
+    {t:'18:30–20:15',i:'🏊',title:'Piscina, jacuzzi, ducha y descanso',desc:''},
+    {t:'20:30',i:'🌊',title:'Salida del barco desde Koper',desc:'Despedida de Eslovenia desde cubierta.',hl:true}
+  ],
+  rests:[
+    {name:'Fritolin Pri Cantini · Piran',rat:'⭐ Popular',price:'8–15€',tag:'Marisco/Rápido',desc:'Pescado frito y calamares. Informal y rápido. El más popular para comer en Piran.'},
+    {name:'Sarajevo 84 · Piran',rat:'⭐ Diferente',price:'8–12€',tag:'Bosnio',desc:'Cevapi con kajmak y ajvar. Cerveza Sarajevo fría. Diferente y económico.'},
+    {name:'Restavracija Neptun · Piran',rat:'⭐ Auténtico',price:'10–20€',tag:'Mediterráneo',desc:'A 10 min del centro. Más auténtico y económico.'}
+  ],
+  tips:[
+    {type:'danger',ic:'💶',t:'Pago de las bicis en <strong>EFECTIVO</strong> (previsiblemente). Llevad dinero.'},
+    {type:'info',ic:'🗺️',t:'Llevad el track GPX en Komoot como respaldo. Pogačar también da mapa en papel y explica la ruta.'},
+    {type:'warn',ic:'🕯️',t:'Túnel Valeta (Parenzana): está iluminado pero llevar el flash del móvil por si acaso.'},
+    {type:'ok',ic:'🌊',t:'<strong>Piran</strong> es una joya. La costa entera de Eslovenia mide solo 46 km y concentra 3 joyas: Koper, Izola y Piran.'},
+    {type:'info',ic:'⏰',t:'Salid de Piran sobre las 15:30. Estad en el barco a las 19:30 como muy tarde.'}
+  ],
+  curio:'🚂 <strong>La Parenzana:</strong> fue un tren de vía estrecha inaugurado en 1902 por el Imperio Austro-Húngaro que conectaba Trieste con Poreč recorriendo 123 km con 67 puentes, 19 túneles y 25 estaciones. Fue clausurado en 1935. Hoy es una de las rutas ciclistas más espectaculares de la costa adriática, con el Túnel Valeta como joya oculta.'
+},
+{
+  n:12, date:'2026-07-12', phase:'post',
+  dn:'Domingo, 12 de Julio',
+  title:'Rávena → Venecia',
+  sub:'Bienvenidos a la ciudad de los canales 🛶',
+  emoji:'🚂🏛️🎭',
+  img:'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:45.44,lng:12.32,city:'Venecia'},
+  tl:[
+    {t:'07:15–08:00',i:'☕',title:'ÚLTIMO desayuno en el barco',desc:'El último a bordo. Aprovechadlo bien.',hl:true},
+    {t:'08:30',i:'🚢',title:'Desembarque en Rávena',desc:'Confirmar la noche anterior en Guest Services la hora del bus lanzadera a Marina di Ravenna.',tag:'imp'},
+    {t:'09:47',i:'🚂',title:'Tren Rávena → Venecia Santa Lucia',desc:'Llegad a la estación 10-15 min antes. (Si el bus lanzadera llega antes, tomad un café.)',tag:'ok',hl:true},
+    {t:'13:34',i:'🚉',title:'Llegada Venecia Santa Lucia',desc:'¡PRIMERA VISTA DEL GRAN CANAL! Parad 5 minutos a disfrutarlo. Uno de los momentos del viaje.',hl:true},
+    {t:'13:50',i:'⛴️',title:'Vaporetto a Rialto',desc:'Línea 2 (rápida, 12-15 min) o línea 1 (panorámica, 25-30 min). <strong>Comprad el pase 48h (35€)</strong> y activadlo al subir. App: "Venezia Unica".',tag:'imp'},
+    {t:'14:00–15:00',i:'🍷',title:'Primer contacto · Bacari venecianos',desc:'All\'Arco (S.Polo 436, ⚠️cierra 14:30 y puede estar cerrado domingos) · Al Mercà (Campo Pescaria 172, ABRE DOMINGO ✅) · Bacarando Corte dell\'Orso (10:30-01:00 ✅). Aperol Spritz + cicchetti (bacalao mantecado o sarde in saor).'},
+    {t:'15:15',i:'🏠',title:'Check-in · Tintoretto Style 13',desc:'Sestiere San Polo 1296, muy cerca de Rialto. Dejad maletas, descansad 20-30 min.',tag:'ok'},
+    {t:'16:00–19:00',i:'🚶',title:'Tour por los imprescindibles',desc:'Puente de Rialto → Mercado Rialto → calles de San Polo → Plaza de San Marcos (al atardecer, luz espectacular) → Puente de los Suspiros (exterior) → Basílica San Marcos (exterior, dom 14:00-17:15) → Riva degli Schiavoni → Puente de la Academia (mejor panorámica del Gran Canal).',hl:true},
+    {t:'17:30–18:00',i:'🍦',title:'Helado artesanal en la ruta',desc:'Suso Gelatoteca ⭐4.6 (San Polo/Rialto, sabores Ópera/Bellini) · Gallonetto ⭐4.9 TripAdvisor · Gelato Fantasy ⭐4.6 (San Marco) · Gelateria Nico ⭐4.5 (Dorsoduro/Zattere).',tag:'opt'},
+    {t:'20:00',i:'🍽️',title:'Cena (según energía)',desc:'Osteria da Alberto (pasta tranquila, 15-25€) · Trattoria Al Gazzettino (música en vivo, 20-30€) · ⚠️ Cantina Do Mori CIERRA DOMINGOS.',tag:'opt'},
+    {t:'21:30–23:30',i:'🌙',title:'Venecia iluminada',desc:'Tras las 22:00 desaparecen los excursionistas. Paseo nocturno por Rialto y San Marcos. Campo Santa Margherita (copas, ambiente estudiantil). Experiencia completamente diferente y mágica.',hl:true},
+    {t:'23:30',i:'🛏️',title:'Descansar',desc:'Mañana free tour a las 10:00.'}
+  ],
+  cards:[
+    {title:'🏠 Alojamiento Venecia',rows:[
+      ['🏠 Nombre','Tintoretto Style 13 by Wonderful Italy'],
+      ['📍 Dirección','Sestiere San Polo 1296, Venecia 30125'],
+      ['📍 Zona','San Polo, muy cerca del Puente de Rialto'],
+      ['🔑 Check-in oficial','A partir de las 15:00 (maletas antes)'],
+      ['📅 Check-out','Martes 14 julio, 10:00']
+    ]}
+  ],
+  rests:[
+    {name:'Osteria da Alberto',rat:'⭐ Tranquila',price:'15–25€',tag:'Si estáis cansados',desc:'Osteria de toda la vida, pequeña y acogedora. Pasta casera, trato cercano.'},
+    {name:'Trattoria Al Gazzettino',rat:'⭐ Animada',price:'20–30€',tag:'Con música en vivo',desc:'Muy popular, servicio amable, música. Suelen ofrecer aperitivos de cortesía.'}
+  ],
+  tips:[
+    {type:'info',ic:'⛴️',t:'<strong>Pase Vaporetto 48h (35€):</strong> comprar online con app "Venezia Unica" para evitar colas. Vale para hoy y mañana (Murano/Burano).'},
+    {type:'warn',ic:'📅',t:'DOMINGO: All\'Arco puede estar cerrado. Cantina Do Mori cierra domingo. Plan realista: ir directo a Al Mercà (Campo Pescaria 172).'},
+    {type:'info',ic:'💶',t:'Muchos bacari solo aceptan efectivo. Llevar algo.'},
+    {type:'ok',ic:'🌙',t:'Venecia de noche (>22:00): desaparecen los excursionistas. Una ciudad completamente diferente y mágica.'},
+    {type:'info',ic:'🍦',t:'<strong>Truco gelato artesanal:</strong> pistacho de color verde apagado/marrón (no verde chillón). Textura cremosa con espátula plana, no bolas.'}
+  ],
+  curio:'⚓ <strong>Venecia se hunde 2mm al año:</strong> la ciudad reposa sobre 118 islas conectadas por 435 puentes, construida sobre millones de pilotes de madera de alerce (del bosque de Cansiglio, Eslovenia) hincados en el barro hace 1.500 años. Sin oxígeno, la madera se petrifica y dura siglos. El cambio climático y el peso de los edificios la hunden lentamente.'
+},
+{
+  n:13, date:'2026-07-13', phase:'post',
+  dn:'Lunes, 13 de Julio',
+  title:'Venecia · Free Tour, Murano y Burano',
+  sub:'El día más completo de la ciudad de los canales 🌈',
+  emoji:'🎭🚤🌈',
+  img:'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:45.44,lng:12.32,city:'Venecia'},
+  tl:[
+    {t:'09:00',i:'☕',title:'Desayuno',desc:'Pasticceria Tonolo (Calle Crosera 3764, café+brioche 3-5€) · Farini · Bar al Passo (Madoneta 1507, 3-4€).'},
+    {t:'09:45',i:'📍',title:'Punto de encuentro Free Tour',desc:'Campo di Sant\'Agnese (Dorsoduro), junto al Consulado de Suiza. 10-15 min antes.',tag:'ok'},
+    {t:'10:00–11:45',i:'🗺️',title:'Free Tour "Venecia Auténtica · Barrio San Marcos"',desc:'Guía: Raúl. 1h45min. Campo Santo Stefano, Campo Manin, Campo San Maurizio → finaliza Gran Teatro La Fenice. ⚠️ El guía enviará WhatsApp para confirmar. CONTESTAD. Propina: 15-50€/participante.',tag:'ok',hl:true},
+    {t:'11:45–12:00',i:'📚',title:'Librería Acqua Alta',desc:'Cerca de La Fenice. En julio puede haber cola larga. Si es así, verla por fuera y seguir.',tag:'opt'},
+    {t:'12:00–12:45',i:'🍽️',title:'Almuerzo rápido',desc:'Trattoria Dona Onesta (San Polo, 15-25€) · Osteria Aea Canevassa (San Polo, 15-25€).'},
+    {t:'12:45–13:15',i:'🚶',title:'Paseo hasta Fondamente Nove',desc:'~2 km. Puede llevar 25-35 min con el calor de julio. Calculadlo bien.'},
+    {t:'13:15',i:'⛴️',title:'Vaporetto a Murano',desc:'Línea 12 desde Fondamente Nove. Si perdéis el de las 13:10, no corráis — el siguiente pasa en 20-30 min.'},
+    {t:'14:00',i:'🏝️',title:'MURANO · 1 hora',desc:'Una misión: ver demostración de soplado de vidrio en un taller (GRATUITA, lo más interesante). Paseo rápido canales. Fotos del Faro.',hl:true},
+    {t:'15:00',i:'⛴️',title:'Vaporetto a Burano',desc:'Línea 12 desde Murano.'},
+    {t:'15:30',i:'🌈',title:'⭐⭐⭐ BURANO · 2h45min',desc:'El momento estrella del día. Casas de colores (cada color autorizado por el Ayuntamiento) · Campanile inclinado de San Martino · Encajes y bordados · Helado · Terraza tranquila.',hl:true},
+    {t:'18:15',i:'⛴️',title:'Salida Burano → Venecia',desc:'Línea 12.'},
+    {t:'19:15',i:'🚶',title:'Llegada a Venecia · Descanso',desc:''},
+    {t:'20:00–21:30',i:'🍷',title:'Aperitivo en Cannaregio o San Marco',desc:'Bacarando Corte dell\'Orso (hasta 01:00) · Al Mercà (Rialto). Más lógico que cruzar a Dorsoduro después de un día entero.'},
+    {t:'22:00',i:'🌙',title:'Paseo nocturno',desc:'Venecia vacía. Mágico.'},
+    {t:'23:30',i:'🛏️',title:'Descansar',desc:'Mañana: regreso a casa.'}
+  ],
+  rests:[
+    {name:'Suso Gelatoteca',rat:'⭐4.6',price:'3–5€',tag:'San Polo / Rialto',desc:'La más famosa cerca de Rialto. Sabores Ópera y Bellini.'},
+    {name:'Gelateria Gallonetto',rat:'⭐4.9 TripAdvisor',price:'3–5€',tag:'Joya local',desc:'Su pistacho es legendario. Sabores intensos y naturales.'},
+    {name:'Gelato Fantasy',rat:'⭐4.6',price:'3–5€',tag:'San Marco',desc:'Famoso por su Cremino al Pistacho.'}
+  ],
+  tips:[
+    {type:'danger',ic:'📱',t:'Free Tour: el guía Raúl enviará WhatsApp. <strong>HAY QUE CONTESTAR para confirmar las plazas.</strong>'},
+    {type:'info',ic:'⛴️',t:'El pase de 48h comprado ayer sigue válido hoy.'},
+    {type:'ok',ic:'🌈',t:'<strong>Burano: mínimo 2h30min.</strong> Es la isla más bonita. Colores de las casas con autorización oficial — no hay dos iguales.'},
+    {type:'warn',ic:'🕐',t:'El paseo hasta Fondamente Nove puede llevar 25-35 min. Calculad bien para no perder el vaporetto a Murano.'}
+  ],
+  curio:'🎨 <strong>El color de Burano:</strong> si un vecino quiere cambiar el color de su fachada, debe solicitar un permiso oficial al Ayuntamiento de Venecia y esperar una aprobación que puede tardar meses. El gobierno decide exactamente qué colores son permitidos en cada zona de la isla para mantener la armonía cromática. Por eso la isla es visualmente tan perfecta.'
+},
+{
+  n:14, date:'2026-07-14', phase:'post',
+  dn:'Martes, 14 de Julio',
+  title:'Venecia → Bolonia → Sevilla → Badajoz',
+  sub:'El regreso a casa. ¡Hasta la próxima! ✈️🏠',
+  emoji:'🚂✈️🏠',
+  img:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1400&q=80&auto=format&fit=crop',
+  wx:{lat:45.44,lng:12.32,city:'Venecia'},
+  tl:[
+    {t:'08:30–09:15',i:'☕',title:'Último desayuno en Venecia',desc:'San Polo, sin maletas. Pasticceria Rizzardini ⭐4.8 (1742, la más antigua de Venecia, Campiello Meloni 1415) · Brunch Cafe · Pasticceria Tonolo (abre 07:45).',hl:true},
+    {t:'09:15–09:35',i:'🚶',title:'Últimos 20 minutos sin rumbo',desc:'Sin buscar monumentos. Cruzad puentes y disfrutad sin mirar el reloj. Suele ser uno de los recuerdos más especiales del viaje.'},
+    {t:'09:35',i:'🧳',title:'Recoger maletas del apartamento',desc:''},
+    {t:'10:00',i:'🏠',title:'Check-out',desc:'Revisad bien el apartamento: habitaciones, baños, armarios.'},
+    {t:'10:00–10:15',i:'📸',title:'⭐ FOTO OFICIAL DEL VIAJE',desc:'Puente de Rialto (lado San Polo) con el Gran Canal de fondo. La mejor forma de cerrar el viaje.',hl:true},
+    {t:'10:20',i:'⛴️',title:'Vaporetto a Santa Lucia',desc:'Línea 1 o 2, dirección Piazzale Roma/Ferrovia. ~10-15 min. El pase de 48h sigue activo.',tag:'ok'},
+    {t:'10:35',i:'🚉',title:'Llegada estación Santa Lucia',desc:'Más de 1h de margen. Agua, última foto junto al Gran Canal, supermercado, cafetería, baños.'},
+    {t:'11:40',i:'🚂',title:'Tren Venecia Santa Lucia → Bolonia Aeropuerto',desc:'Llegada: 14:07 (2h27min, 1 transbordo)',tag:'ok',hl:true},
+    {t:'14:07',i:'🚉',title:'Llegada Aeropuerto Bolonia BLQ',desc:''},
+    {t:'14:15–16:00',i:'🍽️',title:'Comida en el aeropuerto',desc:'Tiempo de sobra para comer tranquilamente.'},
+    {t:'16:40',i:'✈️',title:'Vuelo Ryanair FR4348',desc:'Bolonia BLQ → Sevilla SVQ',tag:'ok',hl:true},
+    {t:'19:25',i:'🛬',title:'Aterrizaje en Sevilla',desc:'¡En casa! Llamad al Parking Vuela al aterrizar.'},
+    {t:'19:35',i:'🚐',title:'Minibús Parking Vuela → Terminal SALIDAS',desc:'Llamad al parking: os recogen en SALIDAS de forma inmediata.'},
+    {t:'19:45',i:'🚗',title:'Recogida de coches',desc:''},
+    {t:'20:00',i:'🚗',title:'Salida conjunta hacia Badajoz',desc:''},
+    {t:'~21:15',i:'☕',title:'Parada opcional · La Ponderosa (Monesterio)',desc:'',tag:'opt'},
+    {t:'~22:15',i:'📍',title:'Parada en Lobón',desc:'Dejar a Lupe y Fefi.'},
+    {t:'~23:30',i:'🏠',title:'¡LLEGADA A BADAJOZ!',desc:'14 días · 5 países · 9 puertos · 7 amigos · recuerdos para siempre. 🎉',hl:true}
+  ],
+  cards:[
+    {title:'🅿️ Parking Vuela · Vuelta',rows:[
+      ['📞 Llamar al llegar','954 260 260'],
+      ['🚐 Punto recogida','Terminal de SALIDAS'],
+      ['⏱️ Tiempo traslado','2 minutos (inmediato)'],
+      ['📋 Consejo','Llamad al aterrizar para que os esperen']
+    ]}
+  ],
+  tips:[
+    {type:'ok',ic:'📸',t:'Foto oficial del viaje: Puente de Rialto (lado San Polo) con el Gran Canal de fondo.'},
+    {type:'info',ic:'⛴️',t:'El pase de vaporetto de 48h (activado el domingo ~14:00) sigue siendo válido toda la mañana del martes. No compréis otro billete.'},
+    {type:'warn',ic:'🧳',t:'Revisad bien el apartamento antes de salir. Habitaciones, baños, cargadores, adaptadores.'},
+    {type:'info',ic:'⏰',t:'Llegad temprano a Santa Lucia (10:35-10:45): aire acondicionado, tiendas, cafetería y última vista del Gran Canal.'}
+  ],
+  curio:'🏆 <strong>El viaje en números:</strong> 14 días · 5 países (Italia, Grecia, Montenegro, Croacia, Eslovenia) · 9 puertos · 3 vuelos · 3 trenes · 9 noches en el NCL Pearl · 7 viajeros · ~5.000 km recorridos. Momentos eternos: la entrada a la Bahía de Kotor al amanecer, la ruta de los acantilados de Santorini y las noches de Venecia sin excursionistas.'
+}
+];
+
+// ─────────────────────────────────────────────────
+// WEATHER
+// ─────────────────────────────────────────────────
+const wxCache = {};
+const WX_ICONS = {
+  0:'☀️',1:'🌤️',2:'⛅',3:'☁️',
+  45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌦️',
+  61:'🌧️',63:'🌧️',65:'🌧️',71:'🌨️',73:'❄️',80:'🌧️',81:'🌧️',82:'⛈️',95:'⛈️'
+};
+const WX_DESC = {
+  0:'Despejado',1:'Principalmente despejado',2:'Parcialmente nublado',3:'Nublado',
+  45:'Niebla',48:'Niebla',51:'Llovizna',53:'Llovizna',55:'Llovizna fuerte',
+  61:'Lluvia ligera',63:'Lluvia moderada',65:'Lluvia fuerte',71:'Nevada ligera',73:'Nevada',80:'Chubascos',81:'Chubascos fuertes',82:'Chubascos muy fuertes',95:'Tormenta',
+};
+function wxIcon(c){return WX_ICONS[c]||'🌡️'}
+function wxDesc(c){return WX_DESC[c]||''}
+
+async function loadWeather(n,lat,lng,date){
+  const k=`${lat}_${lng}_${date}`;
+  if(wxCache[k]){updateWx(n,wxCache[k]);return;}
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&timezone=auto&forecast_days=16`);
+    const d=await r.json();
+    const i=d.daily.time.indexOf(date);
+    if(i===-1){updateWxErr(n);return;}
+    const w={mx:Math.round(d.daily.temperature_2m_max[i]),mn:Math.round(d.daily.temperature_2m_min[i]),rain:d.daily.precipitation_probability_max[i],code:d.daily.weathercode[i]};
+    wxCache[k]=w;
+    updateWx(n,w);
+  }catch(e){updateWxErr(n);}
+}
+function updateWx(n,w){
+  const el=document.getElementById('wx-'+n);
+  if(!el)return;
+  el.innerHTML=`<div class="wx-main"><span class="ic">${wxIcon(w.code)}</span><span>${w.mx}° / ${w.mn}°C</span></div><div class="wx-detail">${wxDesc(w.code)} · Lluvia: ${w.rain}%</div>`;
+}
+function updateWxErr(n){
+  const el=document.getElementById('wx-'+n);
+  if(el)el.innerHTML='<div class="wx-load">☁️ Tiempo no disponible (próximas fechas)</div>';
+}
+
+// ─────────────────────────────────────────────────
+// UNLOCK
+// ─────────────────────────────────────────────────
+function getUnlocked(){
+  try{const s=localStorage.getItem('c2026u');const a=s?JSON.parse(s):[1];if(!a.includes(1))a.push(1);return a;}
+  catch{return[1];}
+}
+function setUnlocked(a){try{localStorage.setItem('c2026u',JSON.stringify(a));}catch{}}
+function isOpen(n){return n===1||getUnlocked().includes(n);}
+
+// ─────────────────────────────────────────────────
+// RENDER HELPERS
+// ─────────────────────────────────────────────────
+function tagHtml(t){
+  if(!t)return'';
+  const m={ok:'ok',res:'res',opt:'opt',imp:'imp'};
+  const lbl={ok:'✅ Confirmado',res:'📅 Reservado',opt:'💡 Opcional',imp:'⚠️ Importante'};
+  return`<span class="tag ${m[t]||'opt'}">${lbl[t]||t}</span>`;
+}
+
+function tlHtml(items){
+  if(!items||!items.length)return'';
+  return`<div class="tl">${items.map(it=>`
+    <div class="ti${it.hl?' hl':''}">
+      <div class="ti-time">${it.t}</div>
+      <div class="ti-icon">${it.i}</div>
+      <div class="ti-body">
+        <div class="ti-title">${it.title}</div>
+        ${it.desc?`<div class="ti-desc">${it.desc}</div>`:''}
+        ${tagHtml(it.tag)}
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function cardsHtml(cards){
+  if(!cards||!cards.length)return'';
+  return cards.map(c=>`
+    <div class="icard">
+      <div class="icard-title">${c.title}</div>
+      ${c.rows.map(([l,v])=>`<div class="irow"><span class="ilabel">${l}</span><span class="ival">${v}</span></div>`).join('')}
+    </div>`).join('');
+}
+
+function restsHtml(rests){
+  if(!rests||!rests.length)return'';
+  return`<div class="sec">🍽️ Dónde Comer</div>
+    <div class="rg">${rests.map(r=>`
+      <div class="rc">
+        <div class="rc-hd"><div class="rc-name">${r.name}</div><div class="rc-rating">${r.rat}</div></div>
+        <div class="rc-meta">${r.price} · ${r.tag||''}</div>
+        <div class="rc-desc">${r.desc}</div>
+      </div>`).join('')}</div>`;
+}
+
+function tipsHtml(tips){
+  if(!tips||!tips.length)return'';
+  return`<div class="sec">💡 Consejos Clave</div>
+    <div class="tips">${tips.map(t=>`
+      <div class="tip ${t.type}">
+        <span class="tip-ic">${t.ic}</span>
+        <span class="tip-t">${t.t}</span>
+      </div>`).join('')}</div>`;
+}
+
+function plansHtml(plans){
+  if(!plans||!plans.length)return'';
+  return`<div class="sec">🗺️ Plan del Día</div>
+    <div class="plan-grid">${plans.map(p=>`
+      <div class="plan-card${p.rec?' rec':''}">
+        <div class="plan-label">${p.label}</div>
+        <div class="plan-title">${p.title}</div>
+        ${p.steps.map(s=>`<div class="plan-item">• ${s}</div>`).join('')}
+      </div>`).join('')}</div>`;
+}
+
+function portHtml(port){
+  if(!port)return'';
+  return`<div class="port-bar">
+    <div class="pc"><strong>⚓ Llegada</strong>${port.arr}</div>
+    <div class="pc"><strong>⛵ Salida</strong>${port.dep}</div>
+    <div class="pc"><strong>🚢 Atraque</strong>${port.type}</div>
+    <div class="pc red"><strong>⏰ Hora límite</strong>${port.limit}</div>
+  </div>`;
+}
+
+function cabinHtml(d){
+  if(d.n!==5)return'';
+  return`<div class="sec">🛏️ Cabinas a Bordo</div>
+    <div class="icard"><table class="cabin-table">
+      <tr><td>Raúl e Inés</td><td>Cabina 9152</td></tr>
+      <tr><td>Eva y Francis</td><td>Cabina 9166</td></tr>
+      <tr><td>Lupe y Fefi</td><td>Cabina 9664</td></tr>
+      <tr><td>Ángel</td><td>Cabina 11128</td></tr>
+    </table></div>`;
+}
+
+// ─────────────────────────────────────────────────
+// RENDER DAY
+// ─────────────────────────────────────────────────
+function renderOpen(d){
+  const pLabel={pre:'🏙️ Pre-crucero',ship:'🚢 NCL Pearl',post:'🏛️ Post-crucero'}[d.phase];
+  return`
+    <div class="hero">
+      <img src="${d.img}" alt="${d.title}" loading="lazy">
+      <div class="hero-c">
+        <div class="hero-badge ${d.phase}">${pLabel}</div>
+        <div class="hero-dn">Día ${d.n} · ${d.dn}</div>
+        <div class="hero-title">${d.emoji} ${d.title}</div>
+        <div class="hero-sub">${d.sub}</div>
+      </div>
+    </div>
+    <div class="wx" id="wx-${d.n}"><div class="wx-load">🌡️ Cargando tiempo...</div></div>
+    <div class="dbody">
+      ${portHtml(d.port)}
+      ${cabinHtml(d)}
+      ${plansHtml(d.plans)}
+      ${d.tl?`<div class="sec">⏰ Horario del Día</div>${tlHtml(d.tl)}`:''}
+      ${cardsHtml(d.cards)}
+      ${d.tl2?`<div class="sec">🌙 De Vuelta a Bordo</div>${tlHtml(d.tl2)}`:''}
+      ${restsHtml(d.rests)}
+      ${tipsHtml(d.tips)}
+      ${d.curio?`<div class="curio"><div class="curio-label">💎 Sabías que...</div><div class="curio-t">${d.curio}</div></div>`:''}
+    </div>`;
+}
+
+function renderLocked(d){
+  const pc={'pre':'var(--pre)','ship':'var(--ship)','post':'var(--post)'}[d.phase];
+  return`<div class="locked-wrap">
+    <div class="locked-bg" style="background-image:url(${d.img})"></div>
+    <div class="locked-c">
+      <div class="locked-icon">🔒</div>
+      <div class="locked-dn">Día ${d.n} · ${d.dn}</div>
+      <div class="locked-title" style="color:${pc}">${d.title}</div>
+      <div class="locked-msg">${d.sub}</div>
+      <div class="locked-chip">📅 Disponible la noche anterior</div>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────
+// MAIN RENDER
+// ─────────────────────────────────────────────────
+function renderAll(){
+  const main=document.getElementById('main');
+  const unlocked=getUnlocked();
+  main.innerHTML=DAYS.map(d=>`
+    <section class="day" id="d${d.n}">
+      ${isOpen(d.n)?renderOpen(d):renderLocked(d)}
+    </section>`).join('');
+
+  // Pills
+  const pills=document.getElementById('pills');
+  pills.innerHTML=DAYS.map(d=>{
+    const open=isOpen(d.n);
+    const cur=false;
+    return`<a href="#d${d.n}" class="pill ${d.phase==='ship'?'ship':d.phase} ${open?'open':'locked'}" id="pill${d.n}" onclick="goto(${d.n})">${d.n}</a>`;
+  }).join('');
+
+  // Weather for open days
+  DAYS.forEach(d=>{
+    if(isOpen(d.n)) loadWeather(d.n,d.wx.lat,d.wx.lng,d.date);
+  });
+}
+
+function goto(n){
+  setTimeout(()=>{
+    const el=document.getElementById('d'+n);
+    if(el)el.scrollIntoView({behavior:'smooth'});
+    setActive(n);
+  },10);
+}
+
+function setActive(n){
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('cur'));
+  const p=document.getElementById('pill'+n);
+  if(p){p.classList.add('cur');p.scrollIntoView({inline:'center',behavior:'smooth',block:'nearest'});}
+}
+
+// Scroll spy
+let ticking=false;
+window.addEventListener('scroll',()=>{
+  if(ticking)return;
+  ticking=true;
+  requestAnimationFrame(()=>{
+    let cur=1;
+    DAYS.forEach(d=>{
+      const el=document.getElementById('d'+d.n);
+      if(el&&el.getBoundingClientRect().top<=110)cur=d.n;
+    });
+    setActive(cur);
+    ticking=false;
+  });
+},{passive:true});
+
+// ─────────────────────────────────────────────────
+// ADMIN
+// ─────────────────────────────────────────────────
+document.getElementById('aBtn').onclick=()=>{
+  document.getElementById('aModal').classList.add('show');
+  setTimeout(()=>document.getElementById('aPass').focus(),100);
+};
+document.getElementById('aModal').onclick=function(e){if(e.target===this)closeAdmin();};
+document.getElementById('aPass').onkeypress=e=>{if(e.key==='Enter')checkPass();};
+
+function checkPass(){
+  const v=document.getElementById('aPass').value.toUpperCase().trim();
+  if(v===PWD){
+    document.getElementById('aLogin').style.display='none';
+    document.getElementById('aPanel').style.display='block';
+    renderToggles();
+  }else{
+    const err=document.getElementById('aErr');
+    err.style.display='block';
+    document.getElementById('aPass').value='';
+    setTimeout(()=>err.style.display='none',2500);
+  }
+}
+
+function renderToggles(){
+  const unlocked=getUnlocked();
+  document.getElementById('aTogs').innerHTML=DAYS.map(d=>`
+    <div class="tog-row">
+      <div class="tog-label"><span class="tog-num">Día ${d.n}</span> · ${d.title}</div>
+      <label class="tog-sw">
+        <input type="checkbox" ${unlocked.includes(d.n)?'checked':''} ${d.n===1?'disabled':''}
+               onchange="togDay(${d.n},this.checked)">
+        <span class="tog-sl"></span>
+      </label>
+    </div>`).join('');
+}
+
+function togDay(n,checked){
+  let u=getUnlocked();
+  if(checked){if(!u.includes(n))u.push(n);}
+  else{if(n!==1)u=u.filter(x=>x!==n);}
+  setUnlocked(u);
+  renderAll();
+  renderToggles();
+}
+
+function closeAdmin(){
+  document.getElementById('aModal').classList.remove('show');
+  document.getElementById('aLogin').style.display='block';
+  document.getElementById('aPanel').style.display='none';
+  document.getElementById('aPass').value='';
+}
+
+// ─────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  renderAll();
+  setTimeout(()=>{
+    document.getElementById('ld').classList.add('out');
+  },1600);
+  // Auto-scroll to today if unlocked
+  const today=new Date().toISOString().split('T')[0];
+  const td=DAYS.find(d=>d.date===today);
+  if(td&&isOpen(td.n)){setTimeout(()=>goto(td.n),2200);}
+  else{setTimeout(()=>setActive(1),2200);}
+});
+</script>
+</body>
+</html>
