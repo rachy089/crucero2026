@@ -840,14 +840,49 @@ function updateWxErr(n){
 }
 
 // ─────────────────────────────────────────────────
-// UNLOCK
+// UNLOCK AUTOMÁTICO
+// Cada día se abre a las 20:30 de la noche anterior
+// Sin URL, sin pasos: todo automático para el grupo
+// El admin permite a Raúl previsualizar días futuros
 // ─────────────────────────────────────────────────
-function getUnlocked(){
-  try{const s=localStorage.getItem('c2026u');const a=s?JSON.parse(s):[1];if(!a.includes(1))a.push(1);return a;}
-  catch{return[1];}
+function getUnlockTime(n){
+  if(n===1)return new Date(0);
+  const d=DAYS.find(x=>x.n===n);
+  if(!d)return new Date(0);
+  const t=new Date(d.date+'T00:00:00');
+  t.setDate(t.getDate()-1);
+  t.setHours(20,30,0,0);
+  return t;
 }
-function setUnlocked(a){try{localStorage.setItem('c2026u',JSON.stringify(a));}catch{}}
-function isOpen(n){return n===1||getUnlocked().includes(n);}
+function isAutoOpen(n){
+  if(n===1)return true;
+  return new Date()>=getUnlockTime(n);
+}
+function getAdminExtra(){
+  try{return JSON.parse(localStorage.getItem('c2026p')||'[]');}catch{return[];}
+}
+function setAdminExtra(a){try{localStorage.setItem('c2026p',JSON.stringify(a));}catch{}}
+function isOpen(n){
+  if(n===1)return true;
+  if(getAdminExtra().includes(n))return true;
+  return isAutoOpen(n);
+}
+function getUnlocked(){
+  return DAYS.filter(d=>isOpen(d.n)).map(d=>d.n);
+}
+function countdown(n){
+  const t=getUnlockTime(n);
+  const now=new Date();
+  const diff=t-now;
+  if(diff<=0)return null;
+  const h=Math.floor(diff/3600000);
+  const m=Math.floor((diff%3600000)/60000);
+  if(h===0&&m===0)return'⏳ ¡Se abre ahora mismo!';
+  if(h<1)return`⏳ Se abre en ${m} min`;
+  if(h<24)return`⏳ Se abre en ${h}h ${m}min`;
+  const opts={weekday:'long',day:'numeric',month:'long'};
+  return`📅 Se abre el ${t.toLocaleDateString('es-ES',opts)} a las 20:30`;
+}
 
 // ─────────────────────────────────────────────────
 // RENDER HELPERS
@@ -966,6 +1001,7 @@ function renderOpen(d){
 
 function renderLocked(d){
   const pc={'pre':'var(--pre)','ship':'var(--ship)','post':'var(--post)'}[d.phase];
+  const cd=countdown(d.n)||'';
   return`<div class="locked-wrap">
     <div class="locked-bg" style="background-image:url(${d.img})"></div>
     <div class="locked-c">
@@ -973,7 +1009,7 @@ function renderLocked(d){
       <div class="locked-dn">Día ${d.n} · ${d.dn}</div>
       <div class="locked-title" style="color:${pc}">${d.title}</div>
       <div class="locked-msg">${d.sub}</div>
-      <div class="locked-chip">📅 Disponible la noche anterior</div>
+      ${cd?`<div class="locked-chip">${cd}</div>`:'<div class="locked-chip">📅 Disponible la noche anterior a las 20:30</div>'}
     </div>
   </div>`;
 }
@@ -1058,23 +1094,37 @@ function checkPass(){
 }
 
 function renderToggles(){
-  const unlocked=getUnlocked();
-  document.getElementById('aTogs').innerHTML=DAYS.map(d=>`
-    <div class="tog-row">
-      <div class="tog-label"><span class="tog-num">Día ${d.n}</span> · ${d.title}</div>
-      <label class="tog-sw">
-        <input type="checkbox" ${unlocked.includes(d.n)?'checked':''} ${d.n===1?'disabled':''}
-               onchange="togDay(${d.n},this.checked)">
-        <span class="tog-sl"></span>
-      </label>
-    </div>`).join('');
+  const extra=getAdminExtra();
+  document.getElementById('aTogs').innerHTML=`
+    <div style="background:var(--amber2);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:.8rem;margin-bottom:.85rem;font-size:.76rem;color:#d97706;line-height:1.5;">
+      <strong>ℹ️ Solo para previsualización</strong><br>
+      Los días se abren automáticamente a las 20:30 del día anterior para todo el grupo.
+      Aquí puedes adelantar días para verlos tú antes.
+    </div>
+    ${DAYS.map(d=>{
+      const auto=isAutoOpen(d.n);
+      const forced=extra.includes(d.n);
+      const open=auto||forced||d.n===1;
+      const label=d.n===1?'Siempre abierto':auto?'✅ Ya abierto automáticamente':'🔒 Se abre a las 20:30 del día anterior';
+      return\`<div class="tog-row">
+        <div class="tog-label">
+          <span class="tog-num">Día \${d.n}</span> · \${d.title.substring(0,25)}…
+          <div style="font-size:.65rem;color:var(--t3);margin-top:.1rem;">\${label}</div>
+        </div>
+        <label class="tog-sw">
+          <input type="checkbox" \${open?'checked':''} \${d.n===1||auto?'disabled':''}
+                 onchange="togDay(\${d.n},this.checked)">
+          <span class="tog-sl"></span>
+        </label>
+      </div>\`;
+    }).join('')}`;
 }
 
 function togDay(n,checked){
-  let u=getUnlocked();
+  let u=getAdminExtra();
   if(checked){if(!u.includes(n))u.push(n);}
-  else{if(n!==1)u=u.filter(x=>x!==n);}
-  setUnlocked(u);
+  else{u=u.filter(x=>x!==n);}
+  setAdminExtra(u);
   renderAll();
   renderToggles();
 }
@@ -1099,6 +1149,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   const td=DAYS.find(d=>d.date===today);
   if(td&&isOpen(td.n)){setTimeout(()=>goto(td.n),2200);}
   else{setTimeout(()=>setActive(1),2200);}
+  // Auto-refresh cada 60s para desbloquear días a las 20:30
+  setInterval(()=>{renderAll();},60000);
 });
 </script>
 </body>
