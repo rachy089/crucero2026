@@ -22,8 +22,8 @@
   --pre:#f0a500;--ship:#00c2ff;--post:#22c55e;
   --r:14px;--r-sm:8px;
 }
-html{scroll-behavior:smooth}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.5}
+html{scroll-behavior:smooth;background:#060e1d}
+body{font-family:'Inter',sans-serif;background:#060e1d;background:var(--bg);color:#f0f6ff;color:var(--t1);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.5}
 
 /* LOADING */
 #ld{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .6s}
@@ -49,7 +49,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);min-hei
 .pill.locked{opacity:.3}
 
 /* DAY SECTION */
-.day{min-height:100vh;border-bottom:1px solid rgba(255,255,255,.04);scroll-margin-top:90px}
+.day{min-height:100vh;border-bottom:1px solid rgba(255,255,255,.04);scroll-margin-top:90px;background:#060e1d;background:var(--bg)}
 
 /* HERO */
 .hero{position:relative;height:52vw;max-height:360px;min-height:200px;overflow:hidden}
@@ -191,7 +191,7 @@ input:checked+.tog-sl:before{transform:translateX(20px)}
 ::-webkit-scrollbar-thumb{background:var(--card-b);border-radius:3px}
 </style>
 </head>
-<body>
+<body style="background:#060e1d">
 
 <div id="ld">
   <div class="ld-ship">⛵</div>
@@ -207,7 +207,7 @@ input:checked+.tog-sl:before{transform:translateX(20px)}
   <div class="pills" id="pills"></div>
 </nav>
 
-<main id="main"></main>
+<main id="main" style="background:#060e1d;min-height:100vh"></main>
 <button class="admin-fab" id="aBtn" title="Admin">🔐</button>
 
 <div class="overlay" id="aModal">
@@ -1095,29 +1095,17 @@ function checkPass(){
 
 function renderToggles(){
   const extra=getAdminExtra();
-  document.getElementById('aTogs').innerHTML=`
-    <div style="background:var(--amber2);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:.8rem;margin-bottom:.85rem;font-size:.76rem;color:#d97706;line-height:1.5;">
-      <strong>ℹ️ Solo para previsualización</strong><br>
-      Los días se abren automáticamente a las 20:30 del día anterior para todo el grupo.
-      Aquí puedes adelantar días para verlos tú antes.
-    </div>
-    ${DAYS.map(d=>{
-      const auto=isAutoOpen(d.n);
-      const forced=extra.includes(d.n);
-      const open=auto||forced||d.n===1;
-      const label=d.n===1?'Siempre abierto':auto?'✅ Ya abierto automáticamente':'🔒 Se abre a las 20:30 del día anterior';
-      return\`<div class="tog-row">
-        <div class="tog-label">
-          <span class="tog-num">Día \${d.n}</span> · \${d.title.substring(0,25)}…
-          <div style="font-size:.65rem;color:var(--t3);margin-top:.1rem;">\${label}</div>
-        </div>
-        <label class="tog-sw">
-          <input type="checkbox" \${open?'checked':''} \${d.n===1||auto?'disabled':''}
-                 onchange="togDay(\${d.n},this.checked)">
-          <span class="tog-sl"></span>
-        </label>
-      </div>\`;
-    }).join('')}`;
+  let html='<div style="background:var(--amber2);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:.8rem;margin-bottom:.85rem;font-size:.76rem;color:#d97706;line-height:1.5;"><strong>ℹ️ Solo para previsualización</strong><br>Los días se abren automáticamente a las 20:30 del día anterior para todo el grupo. Aquí puedes adelantar días para verlos tú antes.</div>';
+  DAYS.forEach(function(d){
+    var auto=isAutoOpen(d.n);
+    var forced=extra.includes(d.n);
+    var open=auto||forced||d.n===1;
+    var label=d.n===1?'Siempre abierto':auto?'✅ Ya abierto automáticamente':'🔒 Se abre a las 20:30 del día anterior';
+    var dis=(d.n===1||auto)?'disabled':'';
+    var chk=open?'checked':'';
+    html+='<div class="tog-row"><div class="tog-label"><span class="tog-num">Día '+d.n+'</span> · '+d.title.substring(0,28)+'...<div style="font-size:.65rem;color:var(--t3);margin-top:.1rem;">'+label+'</div></div><label class="tog-sw"><input type="checkbox" '+chk+' '+dis+' onchange="togDay('+d.n+',this.checked)"><span class="tog-sl"></span></label></div>';
+  });
+  document.getElementById('aTogs').innerHTML=html;
 }
 
 function togDay(n,checked){
@@ -1139,19 +1127,21 @@ function closeAdmin(){
 // ─────────────────────────────────────────────────
 // INIT
 // ─────────────────────────────────────────────────
+function hideLd(){document.getElementById('ld').classList.add('out');}
+
 document.addEventListener('DOMContentLoaded',()=>{
-  renderAll();
-  setTimeout(()=>{
-    document.getElementById('ld').classList.add('out');
-  },1600);
-  // Auto-scroll to today if unlocked
+  try{renderAll();}catch(e){console.error('renderAll error:',e);}
+  setTimeout(hideLd,1400);
+  // Auto-scroll to today
   const today=new Date().toISOString().split('T')[0];
   const td=DAYS.find(d=>d.date===today);
-  if(td&&isOpen(td.n)){setTimeout(()=>goto(td.n),2200);}
-  else{setTimeout(()=>setActive(1),2200);}
+  if(td&&isOpen(td.n)){setTimeout(()=>goto(td.n),2000);}
+  else{setTimeout(()=>setActive(1),2000);}
   // Auto-refresh cada 60s para desbloquear días a las 20:30
-  setInterval(()=>{renderAll();},60000);
+  setInterval(()=>{try{renderAll();}catch(e){}},60000);
 });
+// Fallback: ocultar loading si DOMContentLoaded ya pasó
+window.addEventListener('load',()=>setTimeout(hideLd,800));
 </script>
 </body>
 </html>
